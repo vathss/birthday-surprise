@@ -1324,23 +1324,40 @@
       box-shadow: 0 10px 28px rgba(0,0,0,0.38), 0 0 0 4px rgba(244,37,95,0.28);
     }
     #customizeArrowGuide {
-      position: fixed;
-      bottom: 66px;
-      left: 14px;
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
       z-index: 44;
       pointer-events: none;
       display: flex;
       flex-direction: column;
       align-items: center;
-      animation: custArrowBounce 1.1s ease-in-out infinite;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s ease;
+    }
+    #customizeArrowGuide.guide-show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+      animation: custArrowBounce 1.25s ease-in-out infinite;
     }
     body.recipient-mode #customizeArrowGuide,
     body.editor-open #customizeArrowGuide {
       display: none !important;
     }
+    #customizeArrowGuide .guide-caret {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 7px solid #141219;
+      margin-top: -1px;
+    }
     @keyframes custArrowBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-6px); }
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -1398,12 +1415,6 @@
   <audio id="zipTickAudioEl" preload="auto" src="data:audio/wav;base64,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"></audio>
   <canvas id="bgParticlesCanvas" class="pointer-events-none fixed inset-0 z-[1] h-full w-full"></canvas>
   <canvas id="burstCanvas" class="pointer-events-none fixed inset-0 z-40 h-full w-full"></canvas>
-
-  <!-- BOUNCING ARROW POINTING TO CUSTOMIZE BUTTON (Creator Preview Mode Only) -->
-  <div id="customizeArrowGuide" aria-hidden="true">
-    <span class="rounded-full bg-[#111116] px-2.5 py-1 text-[10px] font-extrabold text-white shadow-lg">Customize here</span>
-    <span class="mt-0.5 text-xl font-black leading-none text-[#f4255f] drop-shadow">↓</span>
-  </div>
 
   <!-- SUBTLE THIN WHITE PREVIEW WATERMARK (Auto-removed after Checkout) -->
   <!-- TOP BLACK OFFER BAR (Visible in Preview / Creator mode only) -->
@@ -1677,7 +1688,11 @@
   <!-- PERSISTENT BOTTOM CUSTOMIZE & CHECKOUT BAR (Mobile/Android Safe)   -->
   <!-- ================================================================== -->
   <div class="creator-bar fixed bottom-3 left-1/2 z-30 flex w-[calc(100%-20px)] max-w-md -translate-x-1/2 items-center justify-between gap-2 rounded-full border-2 border-pink-200/90 bg-white/95 p-1.5 shadow-[0_14px_40px_-8px_rgba(73,39,48,0.25)] backdrop-blur-xl" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);">
-    <button id="bottomCustomizeBtn" type="button" class="flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-[#f4b3c8] bg-[#fff0f5] px-4 py-2 text-xs font-extrabold text-[#d81b56] shadow-sm transition hover:bg-[#ffe3ed] active:scale-[0.98] sm:text-sm">
+    <button id="bottomCustomizeBtn" type="button" class="relative flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-[#f4b3c8] bg-[#fff0f5] px-4 py-2 text-xs font-extrabold text-[#d81b56] shadow-sm transition hover:bg-[#ffe3ed] active:scale-[0.98] sm:text-sm">
+      <div id="customizeArrowGuide" aria-hidden="true">
+        <span class="whitespace-nowrap rounded-full bg-[#141219] px-3 py-1 text-[10.5px] font-bold tracking-wide text-white shadow-lg">Tap to customize</span>
+        <span class="guide-caret"></span>
+      </div>
       <span>✨</span> Customize
     </button>
     <button id="bottomOrderBtn" type="button" class="btn-pink flex min-h-[46px] flex-1 items-center justify-center gap-1.5 px-4 py-2 text-xs font-extrabold sm:text-sm">
@@ -2273,8 +2288,6 @@ Every smile you share, every gentle word you speak, and every moment we spend to
             sfxClick();
             state.customNotes.splice(idx, 1);
             renderNotesEditor();
-      applyStickers();
-      renderAllStickerPickers();
             saveDraftToStorage();
             updateTxPreview(4);
           });
@@ -3151,6 +3164,8 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       state.words = next;
       renderEditorBalloonInputs();
       renderNotesEditor();
+      applyStickers();
+      renderAllStickerPickers();
       document.getElementById('addNoteBtn')?.addEventListener('click', () => {
         const list = ensureCustomNotes();
         if (list.length >= 12) { showToast('Up to 12 notes supported'); return; }
@@ -3990,6 +4005,8 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     const openEditor = () => {
       setEditorStep(1);
       document.getElementById('editorModal').classList.remove('hidden');
+      renderNotesEditor();
+      renderAllStickerPickers();
       document.getElementById('editorModal').classList.add('flex');
     };
     const closeEditor = () => {
@@ -4181,6 +4198,35 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         }
       } catch (e) {}
     })();
+
+    // Smart Customize reminder tooltip: shows 7s, hides, re-shows after 2.5 min if not clicked
+    (function initCustomizeGuideCycle() {
+      const el = document.getElementById('customizeArrowGuide');
+      if (!el) return;
+      let userCustomized = false;
+      let showT = null, hideT = null, repeatT = null;
+      const isRecip = () => document.body.classList.contains('recipient-mode') || (window.location.hash && (window.location.hash.includes('d=') || window.location.hash.includes('gift=')));
+      const hide = () => { el.classList.remove('guide-show'); };
+      const runPulse = () => {
+        if (userCustomized || isRecip() || document.body.classList.contains('editor-open')) return;
+        el.classList.add('guide-show');
+        clearTimeout(hideT);
+        hideT = setTimeout(() => {
+          hide();
+          clearTimeout(repeatT);
+          repeatT = setTimeout(runPulse, 150000); // re-appear after 2.5 minutes if still untouched
+        }, 7000);
+      };
+      document.getElementById('bottomCustomizeBtn')?.addEventListener('click', () => {
+        userCustomized = true;
+        hide();
+        clearTimeout(showT); clearTimeout(hideT); clearTimeout(repeatT);
+      });
+      if (!isRecip()) {
+        showT = setTimeout(runPulse, 1800);
+      }
+    })();
+
     function openCheckoutModal() {
       if (typeof window.activateOfferBar === 'function' && !isOrderUnlocked) window.activateOfferBar();
       saveDraftToStorage();
