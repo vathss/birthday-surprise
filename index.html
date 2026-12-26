@@ -3285,25 +3285,41 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     async function autoShortenGiftUrl(longUrl) {
       // Cache per exact full URL so re-opening modal doesn't re-hit API unnecessarily
       try {
-        const cached = sessionStorage.getItem('hb_short_' + longUrl.slice(-32));
+        const cached = sessionStorage.getItem('hb_direct_short_' + longUrl.slice(-32));
         if (cached && /^https?:\/\//i.test(cached)) return cached;
       } catch (e) {}
 
+      // ONLY instant direct-redirect shorteners (HTTP 301/302 — NEVER v.gd preview/warning pages!)
       const providers = [
-        () => jsonpShorten('https://is.gd/create.php', longUrl, 4500),
-        () => jsonpShorten('https://v.gd/create.php', longUrl, 4500),
         async () => {
           const r = await fetch('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(longUrl));
           const txt = (await r.text()).trim();
           if (r.ok && /^https?:\/\/tinyurl\.com\//i.test(txt)) return txt;
           throw new Error('tinyurl_fail');
+        },
+        () => jsonpShorten('https://is.gd/create.php', longUrl, 4500),
+        async () => {
+          const r = await fetch('https://clck.ru/--?url=' + encodeURIComponent(longUrl));
+          const txt = (await r.text()).trim();
+          if (r.ok && /^https?:\/\/clck\.ru\//i.test(txt)) return txt;
+          throw new Error('clck_fail');
+        },
+        async () => {
+          const r = await fetch('https://spoo.me/', {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'url=' + encodeURIComponent(longUrl)
+          });
+          const j = await r.json();
+          if (j && j.short_url && /^https?:\/\//i.test(j.short_url)) return j.short_url;
+          throw new Error('spoo_fail');
         }
       ];
       for (const run of providers) {
         try {
           const shortUrl = await run();
           if (shortUrl) {
-            try { sessionStorage.setItem('hb_short_' + longUrl.slice(-32), shortUrl); } catch (e) {}
+            try { sessionStorage.setItem('hb_direct_short_' + longUrl.slice(-32), shortUrl); } catch (e) {}
             return shortUrl;
           }
         } catch (e) {}
