@@ -15,7 +15,7 @@ jobs:
         run: |
           pip install -q gdown
           mkdir -p music
-          for id in 1VEZ8uJdez2Oqlwqi7xTKdm_a8eW5UbB6; do
+          for id in 1jtr-ARqTb_ApL_MTRdRtIbEr5j7D-7uK; do
             gdown "$id" -O part.zip
             unzip -o part.zip
             rm -f part.zip
