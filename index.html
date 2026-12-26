@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Happy Birthday, My Love ❤️ — Interactive Birthday Surprise</title>
+  <title>A Special Birthday Surprise For You 🎉</title>
+  <meta name="description" content="A personalized interactive birthday surprise made just for you. Tap to open!" />
+  <meta property="og:title" content="A Special Birthday Surprise For You 🎉" />
+  <meta property="og:description" content="A personalized interactive birthday surprise made just for you. Tap to open!" />
+  <meta name="twitter:title" content="A Special Birthday Surprise For You 🎉" />
+  <meta name="twitter:description" content="A personalized interactive birthday surprise made just for you. Tap to open!" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1713,11 +1718,10 @@
           </div>
           <button id="closeEditorBtn" type="button" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-[#f4255f] shadow-sm hover:bg-pink-50" aria-label="Close">✕</button>
         </div>
-        <div class="mt-3 grid grid-cols-4 gap-1.5">
+        <div class="mt-3 grid grid-cols-3 gap-1.5">
           <button type="button" data-edstep="1" class="ed-tab rounded-full bg-[#f4255f] py-2 text-[11px] font-bold text-white shadow-sm transition sm:text-xs">1. Basic</button>
           <button type="button" data-edstep="2" class="ed-tab rounded-full bg-pink-100 py-2 text-[11px] font-bold text-[#8c5a6a] transition sm:text-xs">2. Letter</button>
           <button type="button" data-edstep="3" class="ed-tab rounded-full bg-pink-100 py-2 text-[11px] font-bold text-[#8c5a6a] transition sm:text-xs">3. Music</button>
-          <button type="button" data-edstep="4" class="ed-tab rounded-full bg-pink-100 py-2 text-[10.5px] font-bold text-[#8c5a6a] transition sm:text-xs">4. Texts <span class="opacity-70">(Opt)</span></button>
         </div>
       </div>
 
@@ -1735,14 +1739,17 @@
             </div>
           </div>
 
-          <button id="edCakeTrigger" type="button" class="flex w-full items-center gap-3 rounded-2xl border border-pink-200 bg-[#fff9fb] p-3 text-left transition hover:border-[#f4255f] active:scale-[0.99]">
-            <img id="edCakeThumb" src="data:image/webp;base64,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" alt="Cake preview" class="h-12 w-12 shrink-0 rounded-xl bg-white p-1 object-contain shadow-sm" />
-            <div class="min-w-0 flex-1">
-              <p class="text-[10.5px] font-bold uppercase tracking-wider text-[#b57388]">Birthday Cake</p>
-              <p id="edCakeLabel" class="truncate text-sm font-bold text-[#492730]">Princess Tiara Pearl Cake</p>
+          <div class="rounded-2xl border border-pink-200 bg-[#fff9fb] p-3">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="text-xs font-bold text-[#492730]">Birthday Cake Style</span>
+                <span id="edCakeLabel" class="truncate text-[10.5px] font-medium text-[#9b7a85]"></span>
+                <img id="edCakeThumb" src="" alt="" class="hidden" />
+              </div>
+              <button id="edCakeTrigger" type="button" class="shrink-0 rounded-full bg-pink-100 px-2.5 py-1 text-[10px] font-bold text-[#f4255f] transition hover:bg-pink-200">All 17 →</button>
             </div>
-            <span class="shrink-0 rounded-full bg-[#f4255f] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm">Change</span>
-          </button>
+            <div id="cakeInlineGrid" class="flex gap-2 overflow-x-auto pb-1" style="-webkit-overflow-scrolling:touch;scrollbar-width:none;"></div>
+          </div>
 
           <div class="rounded-2xl border border-pink-200 bg-[#fff9fb] p-3">
             <div class="flex items-center justify-between gap-2">
@@ -1814,7 +1821,7 @@
               <label for="inLetter" class="text-xs font-bold text-[#492730]">Birthday Letter</label>
               <span id="letterCharCount" class="text-[10.5px] font-medium text-[#9b7a85]">0 / 650</span>
             </div>
-            <textarea id="inLetter" rows="6" maxlength="650" class="easy-input resize-none leading-relaxed">Happy Birthday to the most wonderful person in my world.
+            <textarea id="inLetter" rows="5" maxlength="650" class="easy-input overflow-hidden leading-relaxed" style="min-height:118px;resize:none;">Happy Birthday to the most wonderful person in my world.
 
 Every smile you share, every gentle word you speak, and every moment we spend together makes my life feel brighter than I ever imagined. I am endlessly grateful for you — today and always.</textarea>
           </div>
@@ -1868,6 +1875,19 @@ Every smile you share, every gentle word you speak, and every moment we spend to
               </div>
             </div>
           </details>
+
+          <div class="border-t border-pink-100 pt-2.5">
+            <button id="openOptionalTextsBtn" type="button" class="flex w-full items-center justify-between gap-2 rounded-2xl border border-dashed border-pink-200 bg-[#fff9fb] px-3.5 py-2.5 text-left transition hover:border-[#f4255f] hover:bg-pink-50/50 active:scale-[0.99]">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-[#6d4551]">Advanced: Edit Page Texts</span>
+                  <span class="rounded-full bg-pink-100 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#f4255f]">Optional</span>
+                </div>
+                <p class="mt-0.5 text-[10.5px] text-[#9b7a85]">Skip this anytime — default headings already look great.</p>
+              </div>
+              <span class="shrink-0 text-xs font-bold text-[#f4255f]">Edit →</span>
+            </button>
+          </div>
         </div>
 
         <!-- STEP 4: OPTIONAL PAGE TEXTS -->
@@ -1949,9 +1969,12 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-2.5 border-t border-pink-100 bg-[#fff7f9] px-4 py-3 sm:px-6">
-        <button id="edBackBtn" type="button" class="btn-cream invisible min-h-[44px] px-5 py-2 text-sm">← Back</button>
-        <button id="edNextBtn" type="button" class="btn-pink min-h-[44px] flex-1 py-2 text-sm sm:flex-none sm:px-8 sm:text-base">Next →</button>
+      <div class="flex items-center justify-between gap-2 border-t border-pink-100 bg-[#fff7f9] px-4 py-3 sm:px-6">
+        <button id="edBackBtn" type="button" class="btn-cream invisible min-h-[44px] px-4 py-2 text-sm">← Back</button>
+        <div class="flex flex-1 items-center justify-end gap-2">
+          <button id="edDoneAnyBtn" type="button" class="min-h-[44px] rounded-full border-2 border-[#f4255f] bg-white px-4 py-2 text-xs font-bold text-[#f4255f] shadow-sm transition hover:bg-pink-50 active:scale-95 sm:px-5 sm:text-sm">✓ Done</button>
+          <button id="edNextBtn" type="button" class="btn-pink min-h-[44px] px-5 py-2 text-sm sm:px-7 sm:text-base">Next →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1959,6 +1982,32 @@ Every smile you share, every gentle word you speak, and every moment we spend to
   <!-- ================================================================== -->
   <!-- CHECKOUT & UNIQUE CUSTOM LINK GENERATOR MODAL                      -->
   <!-- ================================================================== -->
+  <!-- ================================================================== -->
+  <!-- POST-PAYMENT HUB (Skips zipper after payment or page refresh!)     -->
+  <!-- ================================================================== -->
+  <div id="postPayHub" class="fixed inset-0 z-[85] hidden items-center justify-center bg-gradient-to-br from-[#fff5f8] via-white to-[#fff9fb] p-4">
+    <div class="w-full max-w-sm rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-2xl">
+      <span class="inline-block rounded-full bg-emerald-50 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-600">✓ Payment Confirmed · Unlocked</span>
+      <h2 class="font-playfair mt-3 text-2xl font-bold leading-tight text-[#2d121d]">Your Gift is Unlocked!</h2>
+      <p class="mt-1.5 text-xs leading-relaxed text-[#6d4551]">
+        Everything for <span class="r-name font-bold text-[#f4255f]">Kinza</span> is saved. What would you like to do next?
+      </p>
+
+      <div class="mt-5 space-y-2.5">
+        <button id="hubGenLinkBtn" type="button" class="btn-pink flex min-h-[50px] w-full items-center justify-center gap-2 py-3 text-sm font-extrabold shadow-lg shadow-pink-500/20">
+          🔗 Generate Final Link
+        </button>
+        <button id="hubCustomizeBtn" type="button" class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-2 border-[#f4b3c8] bg-[#fff0f5] py-2.5 text-sm font-bold text-[#d81b56] active:scale-[0.98]">
+          ✨ Customize More
+        </button>
+        <button id="hubPreviewBtn" type="button" class="btn-cream flex min-h-[46px] w-full items-center justify-center gap-2 py-2.5 text-sm font-bold text-[#492730]">
+          👁 Preview Surprise
+        </button>
+      </div>
+      <p class="mt-4 text-[10.5px] text-[#9b7a85]">Tip: You can edit anytime and tap Generate Final Link again.</p>
+    </div>
+  </div>
+
   <div id="payModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-[#2d121d]/60 p-4 backdrop-blur-md">
     <div class="relative w-full max-w-md rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-2xl">
       <button id="closePayBtn" type="button" class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-pink-50 font-bold text-[#f4255f]">✕</button>
@@ -2018,6 +2067,23 @@ Every smile you share, every gentle word you speak, and every moment we spend to
           <button id="downloadQrBtn" type="button" class="mt-1.5 rounded-full border border-pink-200 bg-white px-4 py-1 text-[11px] font-bold text-[#f4255f] shadow-sm hover:bg-pink-50">⬇ Save QR</button>
         </div>
 
+        <!-- Live WhatsApp Message Preview & Editable Text -->
+        <div class="space-y-2 rounded-2xl border border-emerald-200/80 bg-[#f0f7f2] p-2.5 text-left">
+          <div class="flex items-center justify-between">
+            <span class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700">WhatsApp Preview</span>
+            <span class="text-[10px] font-medium text-emerald-600">Edit text below</span>
+          </div>
+          <div class="rounded-xl bg-[#d9fdd3] p-2.5 text-[11.5px] leading-snug text-[#111b21] shadow-sm">
+            <div class="mb-1.5 rounded-lg bg-black/[0.05] px-2.5 py-1.5">
+              <p class="font-bold text-[#111b21]">A Special Birthday Surprise For You ❤️</p>
+              <p id="waPreviewDomain" class="text-[10px] text-[#54656f]">vathss.github.io</p>
+            </div>
+            <p id="waPreviewText" class="whitespace-pre-line">Happy Birthday Kinza! ❤️ Open your surprise:</p>
+            <p id="waPreviewLink" class="mt-0.5 truncate font-medium text-[#027eb5] underline">https://vathss.github.io/birthday-surprise/</p>
+          </div>
+          <textarea id="waShareMsgInput" rows="2" maxlength="220" placeholder="Write your WhatsApp message..." class="w-full resize-none rounded-xl border border-emerald-200 bg-white px-2.5 py-1.5 text-xs text-[#111b21] outline-none focus:border-emerald-400"></textarea>
+        </div>
+
         <div class="flex items-center gap-2 rounded-2xl border border-pink-200 bg-[#fff7f9] p-2">
           <input id="generatedLinkInput" type="text" readonly class="w-full bg-transparent px-2 text-xs font-medium text-[#492730] outline-none" />
           <button id="copyLinkBtn" type="button" class="btn-pink shrink-0 px-4 py-2 text-xs">Copy</button>
@@ -2025,7 +2091,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
 
         <div class="grid grid-cols-2 gap-2">
           <button id="waBtn" type="button" class="min-h-[44px] rounded-full bg-emerald-500 px-3 py-2 text-xs font-bold text-white shadow">Share on WhatsApp</button>
-          <button id="editAfterUnlockBtn" type="button" class="btn-cream min-h-[44px] px-3 py-2 text-xs font-bold text-[#f4255f]">← Back to Customize</button>
+          <button id="editAfterUnlockBtn" type="button" class="btn-cream min-h-[44px] px-3 py-2 text-xs font-bold text-[#f4255f]">← Customize More</button>
         </div>
       </div>
     </div>
@@ -2156,6 +2222,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       document.querySelectorAll('#cakeGalleryGrid .cake-tile').forEach((tile) => {
         tile.classList.toggle('active', tile.dataset.cake === state.cake);
       });
+      if (typeof renderCakeInlinePicker === 'function') renderCakeInlinePicker();
       // Calibrate candle base Y cleanly for the chosen cake
       CANDLES[0].ry = obj.cy;
       CANDLES[1].ry = obj.cMid;
@@ -2306,15 +2373,19 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         bInp.rows = 2;
         bInp.placeholder = `Write note ${idx + 1} message...`;
         bInp.value = item.b || '';
-        bInp.className = 'tx-field bg-white resize-none';
+        bInp.className = 'tx-field bg-white overflow-hidden';
+        bInp.style.minHeight = '58px';
+        bInp.style.resize = 'none';
         bInp.addEventListener('input', (e) => {
           state.customNotes[idx].b = e.target.value;
+          autoGrowTextarea(e.target, 58);
           saveDraftToStorage();
         });
         card.appendChild(header);
         card.appendChild(tInp);
         card.appendChild(bInp);
         wrap.appendChild(card);
+        requestAnimationFrame(() => autoGrowTextarea(bInp, 58));
       });
     }
 
@@ -2347,7 +2418,26 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       });
     }
 
+    function renderCakeInlinePicker() {
+      const wrap = document.getElementById('cakeInlineGrid');
+      if (!wrap || typeof CAKE_CATALOG === 'undefined') return;
+      wrap.innerHTML = '';
+      CAKE_CATALOG.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isAct = item.id === state.cake;
+        btn.className = `shrink-0 w-[68px] rounded-xl border-2 p-1 text-center transition active:scale-95 ${isAct ? 'border-[#f4255f] bg-white shadow-md' : 'border-pink-100 bg-white/80 hover:border-pink-300'}`;
+        btn.innerHTML = `<img src="${item.src}" alt="${item.name}" class="mx-auto h-12 w-12 object-contain" /><span class="mt-0.5 block truncate text-[9px] font-bold ${isAct ? 'text-[#f4255f]' : 'text-[#6d4551]'}">${item.name}</span>`;
+        btn.addEventListener('click', () => {
+          sfxClick();
+          applySelectedCake(item.id);
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
     function renderAllStickerPickers() {
+      renderCakeInlinePicker();
       renderStickerPicker('introStickerGrid', INTRO_STICKERS, state.introSticker || 'intro_bears', (id) => {
         state.introSticker = id;
         applyStickers();
@@ -2621,6 +2711,9 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       customAudio.pause();
       setBreathSFX(false);
       updateMusicUI();
+      if (typeof saveWorkSession === 'function' && !document.getElementById('editorModal')?.classList.contains('hidden')) {
+        saveWorkSession({ started: true, editorOpen: true, editorStep: state.editorStep });
+      }
     }
 
     let musicPrimed = false;
@@ -3357,8 +3450,33 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     // =========================================================================
     // NAVIGATION & EDITOR
     // =========================================================================
+        const WORK_SESSION_KEY = 'hb_work_session_v1';
+    function saveWorkSession(patch = {}) {
+      if (state.isRecipientLink) return;
+      try {
+        const cur = JSON.parse(sessionStorage.getItem(WORK_SESSION_KEY) || '{}') || {};
+        const next = {
+          started: true,
+          screen: state.screen || 0,
+          editorOpen: !document.getElementById('editorModal')?.classList.contains('hidden'),
+          editorStep: state.editorStep || 1,
+          hubOpen: !document.getElementById('postPayHub')?.classList.contains('hidden'),
+          ...cur,
+          ...patch
+        };
+        sessionStorage.setItem(WORK_SESSION_KEY, JSON.stringify(next));
+      } catch (e) {}
+    }
+    function loadWorkSession() {
+      try {
+        const raw = sessionStorage.getItem(WORK_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
     function goScreen(n) {
       state.screen = Math.max(0, Math.min(6, n));
+      if (typeof saveWorkSession === 'function' && (state.screen > 0 || !document.getElementById('introCountdownOverlay') || document.getElementById('introCountdownOverlay').classList.contains('hidden') || document.getElementById('introCountdownOverlay').style.display === 'none')) saveWorkSession({ screen: state.screen, started: true });
       for (let i = 0; i < 7; i++) document.getElementById(`scr-${i}`).classList.toggle('active', i === state.screen);
       document.querySelectorAll('#storyBar .story-seg').forEach((seg, idx) => {
         seg.classList.toggle('done', idx < state.screen);
@@ -3397,31 +3515,45 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       scheduleIdleGuide(state.screen);
     }
 
+    function autoGrowTextarea(el, minPx = 56) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(minPx, el.scrollHeight + 4) + 'px';
+    }
+
     function setEditorStep(step) {
       state.editorStep = Math.max(1, Math.min(4, step));
-      const titles = ['Customize Your Gift', 'Your Personal Letter', 'Pick a Song', 'Extra Page Texts'];
+      const titles = ['Customize Your Gift', 'Your Personal Letter', 'Pick a Song', 'Optional Page Texts'];
       const subs = [
-        'Enter names — your whole card updates live',
-        'Tap a ready message or write your own',
-        'Tap any song to preview it live',
-        'Optional — edit headings on any page'
+        'Enter names, pick a cake & stickers — updates live',
+        'Tap a ready message or write your own letter & notes',
+        'Tap any song to preview it live — then tap Done & Preview',
+        'Optional — customize headings on any page'
       ];
       document.getElementById('edStepTitle').textContent = titles[state.editorStep - 1];
       document.getElementById('edStepLabel').textContent = subs[state.editorStep - 1];
       for (let i = 1; i <= 4; i++) document.getElementById(`ed-panel-${i}`).classList.toggle('hidden', i !== state.editorStep);
       document.querySelectorAll('.ed-tab').forEach((t) => {
         const active = Number(t.dataset.edstep) === state.editorStep;
-        t.className = active ? 'ed-tab rounded-full bg-[#f4255f] py-2 text-[11px] font-bold text-white transition sm:text-xs' : 'ed-tab rounded-full bg-pink-100 py-2 text-[11px] font-bold text-[#8c5a6a] transition sm:text-xs';
+        t.className = active ? 'ed-tab rounded-full bg-[#f4255f] py-2 text-[11px] font-bold text-white shadow-sm transition sm:text-xs' : 'ed-tab rounded-full bg-pink-100 py-2 text-[11px] font-bold text-[#8c5a6a] transition sm:text-xs';
       });
-      document.getElementById('edBackBtn').classList.toggle('invisible', state.editorStep === 1);
-      document.getElementById('edNextBtn').textContent = state.editorStep === 4 ? '✓ Done & Preview' : 'Next →';
+      const backBtn = document.getElementById('edBackBtn');
+      const nextBtn = document.getElementById('edNextBtn');
+      backBtn.classList.toggle('invisible', state.editorStep === 1);
+      backBtn.textContent = state.editorStep === 4 ? '← Back to Music' : '← Back';
+      nextBtn.textContent = state.editorStep >= 3 ? '✓ Done & Preview' : 'Next →';
+      const doneAnyBtn = document.getElementById('edDoneAnyBtn');
+      if (doneAnyBtn) doneAnyBtn.classList.toggle('hidden', state.editorStep >= 3);
+      if (state.editorStep === 2) {
+        requestAnimationFrame(() => {
+          autoGrowTextarea(document.getElementById('inLetter'), 118);
+          document.querySelectorAll('#edNotesList textarea').forEach((ta) => autoGrowTextarea(ta, 58));
+        });
+      }
       if (state.editorStep === 4) {
         setTxPage(activeTxPage);
         requestAnimationFrame(() => {
-          document.querySelectorAll('#ed-panel-4 textarea.tx-field').forEach((ta) => {
-            ta.style.height = 'auto';
-            ta.style.height = Math.max(62, ta.scrollHeight + 4) + 'px';
-          });
+          document.querySelectorAll('#ed-panel-4 textarea.tx-field').forEach((ta) => autoGrowTextarea(ta, 62));
         });
       }
       if (state.editorStep === 3 && !state.audioOn && !state.userMuted) {
@@ -3572,7 +3704,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       }
       if (!window.location.hash.includes('d=')) return false;
       try {
-        const d = JSON.parse(decodeURIComponent(escape(atob(window.location.hash.split('d=')[1]))));
+        const d = JSON.parse(decodeURIComponent(escape(atob(window.location.hash.split('d=')[1].split('&')[0]))));
         if (d.n) state.name = d.n;
         if (d.s) state.sender = d.s;
         if (Array.isArray(d.w) && d.w.length >= 3 && d.w.length <= 5) state.words = d.w;
@@ -3692,8 +3824,11 @@ Every smile you share, every gentle word you speak, and every moment we spend to
 
     async function autoShortenGiftUrl(longUrl) {
       // Cache per exact full URL so re-opening modal doesn't re-hit API unnecessarily
+      let _h = 2166136261;
+      for (let _i = 0; _i < longUrl.length; _i++) { _h ^= longUrl.charCodeAt(_i); _h = Math.imul(_h, 16777619); }
+      const _cacheKey = 'hb_direct_short_' + (_h >>> 0).toString(36) + '_' + longUrl.length;
       try {
-        const cached = sessionStorage.getItem('hb_direct_short_' + longUrl.slice(-32));
+        const cached = sessionStorage.getItem(_cacheKey);
         if (cached && /^https?:\/\//i.test(cached)) return cached;
       } catch (e) {}
 
@@ -3727,7 +3862,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         try {
           const shortUrl = await run();
           if (shortUrl) {
-            try { sessionStorage.setItem('hb_direct_short_' + longUrl.slice(-32), shortUrl); } catch (e) {}
+            try { sessionStorage.setItem(_cacheKey, shortUrl); } catch (e) {}
             return shortUrl;
           }
         } catch (e) {}
@@ -3759,13 +3894,23 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       burstConfetti(window.innerWidth / 2, window.innerHeight / 2, 60);
       sfxFanfare();
 
-      // Automatically shorten every user's unique link & refresh QR code with the clean short URL!
+      // Pre-fill editable WhatsApp message and sync live preview bubble
+      const waInp = document.getElementById('waShareMsgInput');
+      if (waInp && !waInp.value.trim()) {
+        let savedWa = '';
+        try { savedWa = localStorage.getItem('hb_wa_msg_v1') || ''; } catch (e) {}
+        waInp.value = savedWa || `Happy Birthday${state.name ? ' ' + state.name : ''}! 🎉 A special birthday surprise is waiting for you:`;
+      }
+      if (typeof syncWaPreview === 'function') syncWaPreview();
+
+      // Automatically shorten every user's unique link & refresh QR code + WhatsApp preview!
       const reqId = giftId;
       autoShortenGiftUrl(fullUrl).then((shortUrl) => {
         if (savedGiftId !== reqId) return;
         if (shortUrl && shortUrl !== fullUrl) {
           linkInp.value = shortUrl;
           drawQR(shortUrl);
+          if (typeof syncWaPreview === 'function') syncWaPreview();
           showToast('Short link ready! ✨');
         }
       });
@@ -4002,16 +4147,31 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       if (typeof window.resetIntroZipper === 'function') window.resetIntroZipper();
     });
 
-    const openEditor = () => {
-      setEditorStep(1);
+    const openEditor = (startStep = 1) => {
       document.getElementById('editorModal').classList.remove('hidden');
+      document.getElementById('editorModal').classList.add('flex');
+      setEditorStep(startStep || 1);
       renderNotesEditor();
       renderAllStickerPickers();
-      document.getElementById('editorModal').classList.add('flex');
+      if (typeof saveWorkSession === 'function') saveWorkSession({ started: true, editorOpen: true, editorStep: state.editorStep, hubOpen: false });
     };
-    const closeEditor = () => {
+    const closeEditor = (showSavedToast = true) => {
+      // Flush all live inputs from DOM so clicking X or Done ALWAYS saves every edit
+      const nm = document.getElementById('inName');
+      if (nm) { state.name = nm.value; if (state.words && state.words.length) state.words[0] = nm.value || 'Kinza'; }
+      const sn = document.getElementById('inSender');
+      if (sn) state.sender = sn.value;
+      const lt = document.getElementById('inLetter');
+      if (lt) state.letter = lt.value;
+      if (typeof applyCustomTexts === 'function') applyCustomTexts();
+      if (typeof applyStickers === 'function') applyStickers();
+      if (typeof applySelectedCake === 'function') applySelectedCake(state.cake);
+      if (typeof syncAllText === 'function') syncAllText();
+      if (typeof saveDraftToStorage === 'function') saveDraftToStorage();
       document.getElementById('editorModal').classList.add('hidden');
       document.getElementById('editorModal').classList.remove('flex');
+      if (typeof saveWorkSession === 'function') saveWorkSession({ editorOpen: false, screen: state.screen });
+      if (showSavedToast && typeof showToast === 'function') showToast('Changes saved ✓');
     };
     let activeTplCount = 4;
     function renderBalloonTplGrid(c = activeTplCount) {
@@ -4062,17 +4222,26 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       btn.addEventListener('click', () => renderBalloonTplGrid(Number(btn.dataset.tplc)));
     });
     document.getElementById('bottomCustomizeBtn').addEventListener('click', openEditor);
-    document.getElementById('closeEditorBtn').addEventListener('click', closeEditor);
+    document.getElementById('closeEditorBtn').addEventListener('click', () => closeEditor(true));
+    document.getElementById('edDoneAnyBtn')?.addEventListener('click', () => { sfxClick(); closeEditor(true); });
+    document.getElementById('editorModal')?.addEventListener('click', (e) => { if (e.target && e.target.id === 'editorModal') closeEditor(true); });
     document.querySelectorAll('.ed-tab').forEach((t) => t.addEventListener('click', () => setEditorStep(Number(t.dataset.edstep))));
-    document.getElementById('edBackBtn').addEventListener('click', () => setEditorStep(state.editorStep - 1));
+    document.getElementById('edBackBtn').addEventListener('click', () => {
+      if (state.editorStep === 4) setEditorStep(3);
+      else setEditorStep(state.editorStep - 1);
+    });
     document.getElementById('edNextBtn').addEventListener('click', () => {
-      if (state.editorStep < 4) setEditorStep(state.editorStep + 1);
+      if (state.editorStep < 3) setEditorStep(state.editorStep + 1);
       else { closeEditor(); goScreen(0); }
+    });
+    document.getElementById('openOptionalTextsBtn')?.addEventListener('click', () => {
+      sfxClick();
+      setEditorStep(4);
     });
 
     document.getElementById('inName').addEventListener('input', (e) => { state.name = e.target.value; state.words[0] = e.target.value || 'Kinza'; const w0 = document.getElementById('inW0'); if (w0) w0.value = state.words[0]; syncAllText(); });
     document.getElementById('inSender').addEventListener('input', (e) => { state.sender = e.target.value; syncAllText(); });
-    document.getElementById('inLetter').addEventListener('input', (e) => { state.letter = e.target.value; updateLetterCharCount(); saveDraftToStorage(); });
+    document.getElementById('inLetter').addEventListener('input', (e) => { state.letter = e.target.value; autoGrowTextarea(e.target, 118); updateLetterCharCount(); saveDraftToStorage(); });
 
     function updateBalloonMiniPreview() {
       const el = document.getElementById('balloonMiniPreview');
@@ -4114,7 +4283,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     });
     document.querySelectorAll('[data-tpl]').forEach((b) => b.addEventListener('click', () => {
       const txt = LETTER_TEMPLATES[b.dataset.tpl]; if (!txt) return;
-      state.letter = txt; document.getElementById('inLetter').value = txt; sfxClick(); showToast('Message applied');
+      state.letter = txt; const _il = document.getElementById('inLetter'); if (_il) { _il.value = txt; if (typeof autoGrowTextarea === 'function') autoGrowTextarea(_il, 118); } if (typeof updateLetterCharCount === 'function') updateLetterCharCount(); saveDraftToStorage(); sfxClick(); showToast('Message applied');
     }));
 
     document.getElementById('musicUploadInput').addEventListener('change', (e) => {
@@ -4267,9 +4436,31 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       } else { inp.select(); document.execCommand('copy'); }
       showToast('Unique custom link copied!');
     });
+    function getWaMessageText() {
+      const inp = document.getElementById('waShareMsgInput');
+      const fallback = `Happy Birthday${state.name ? ' ' + state.name : ''}! 🎉 A special birthday surprise is waiting for you:`;
+      return (inp && inp.value.trim()) ? inp.value.trim() : fallback;
+    }
+    function syncWaPreview() {
+      const linkVal = (document.getElementById('generatedLinkInput')?.value || '').trim();
+      const msgText = getWaMessageText();
+      const pText = document.getElementById('waPreviewText');
+      const pLink = document.getElementById('waPreviewLink');
+      const pDom = document.getElementById('waPreviewDomain');
+      if (pText) pText.textContent = msgText;
+      if (pLink) pLink.textContent = linkVal || 'https://vathss.github.io/birthday-surprise/';
+      if (pDom && linkVal) {
+        try { pDom.textContent = new URL(linkVal).hostname; } catch (e) {}
+      }
+    }
+    document.getElementById('waShareMsgInput')?.addEventListener('input', () => {
+      try { localStorage.setItem('hb_wa_msg_v1', document.getElementById('waShareMsgInput').value); } catch (e) {}
+      syncWaPreview();
+    });
     document.getElementById('waBtn').addEventListener('click', () => {
       const val = document.getElementById('generatedLinkInput').value;
-      window.open(`https://wa.me/?text=${encodeURIComponent(`Happy Birthday ${state.name}! ❤️ Open your surprise: ${val}`)}`, '_blank', 'noopener');
+      const msg = getWaMessageText();
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${msg} ${val}`)}`, '_blank', 'noopener');
     });
     document.getElementById('downloadQrBtn')?.addEventListener('click', () => {
       const c = document.getElementById('qrCanvas');
@@ -4318,6 +4509,8 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         btn.addEventListener('click', () => { sfxClick(); setBalloonCount(btn.dataset.bcount); });
       });
       populateCakeDropdowns();
+      if (typeof applyStickers === 'function') applyStickers();
+      if (typeof renderAllStickerPickers === 'function') renderAllStickerPickers();
       renderIndianSongGrid();
       updateMusicUI();
       setVolume(state.volume);
@@ -4326,14 +4519,55 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       resizeCakeCanvas();
       loopParticles();
       loopCake();
+      const postPayHub = document.getElementById('postPayHub');
+      const hideIntroCompletely = () => {
+        const ov = document.getElementById('introCountdownOverlay');
+        if (ov) { ov.classList.add('hidden'); ov.style.display = 'none'; }
+        const fg = document.getElementById('fsEntryGate');
+        if (fg) fg.style.display = 'none';
+      };
+      const ws = (!isRecipient) ? loadWorkSession() : null;
       if (!isRecipient && isOrderUnlocked) {
         document.body.classList.add('unlocked-mode');
+        saveDraftToStorage();
+        hideIntroCompletely();
+        if (!hasUnlockRedirect && ws && ws.editorOpen) {
+          goScreen(ws.screen || 0);
+          openEditor(ws.editorStep || 1);
+        } else if (!hasUnlockRedirect && ws && ws.hubOpen === false && typeof ws.screen === 'number') {
+          goScreen(ws.screen);
+        } else if (postPayHub) {
+          postPayHub.classList.remove('hidden');
+          postPayHub.classList.add('flex');
+          saveWorkSession({ started: true, hubOpen: true, editorOpen: false });
+        }
+      } else if (!isRecipient && ws && ws.started) {
+        // Creator refreshed mid-work — skip zipper and resume right where they left off!
+        hideIntroCompletely();
+        goScreen(ws.screen || 0);
+        if (ws.editorOpen) {
+          openEditor(ws.editorStep || 1);
+        }
       }
-      if (!isRecipient && hasUnlockRedirect) {
+      document.getElementById('hubGenLinkBtn')?.addEventListener('click', () => {
+        sfxClick();
+        if (postPayHub) { postPayHub.classList.add('hidden'); postPayHub.classList.remove('flex'); }
         document.getElementById('payModal').classList.remove('hidden');
         document.getElementById('payModal').classList.add('flex');
         unlockOrder();
-      }
+      });
+      document.getElementById('hubCustomizeBtn')?.addEventListener('click', () => {
+        sfxClick();
+        if (postPayHub) { postPayHub.classList.add('hidden'); postPayHub.classList.remove('flex'); }
+        openEditor();
+      });
+      document.getElementById('hubPreviewBtn')?.addEventListener('click', () => {
+        sfxClick();
+        if (postPayHub) { postPayHub.classList.add('hidden'); postPayHub.classList.remove('flex'); }
+        saveWorkSession({ started: true, hubOpen: false, editorOpen: false, screen: 0 });
+        hideIntroCompletely();
+        goScreen(0);
+      });
     });
     // =========================================================================
     // PRO ZIPPER + CANVA-STYLE INFINITE COLORFUL GRADIENT TUNNEL (3-2-1 VO)
@@ -4855,6 +5089,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
             scr0.classList.add('stage-grand-reveal');
           }
           overlay.classList.add('zip-revealed');
+          if (typeof saveWorkSession === 'function') saveWorkSession({ started: true, screen: 0 });
           setTimeout(() => { overlay.classList.add('hidden'); }, 660);
         }, playPop ? 180 : 0);
       }
