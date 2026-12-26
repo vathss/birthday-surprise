@@ -1823,19 +1823,15 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       <button id="closePayBtn" type="button" class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-pink-50 font-bold text-[#f4255f]">✕</button>
 
       <div id="payLocked">
-        <span class="rounded-full bg-pink-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#f4255f]">Remove Watermark · 50% OFF</span>
-        <h3 class="font-script mt-2 text-4xl font-bold text-[#f4255f]">Complete Checkout</h3>
+        <span class="rounded-full bg-pink-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#f4255f]">Instant Digital Gift</span>
+        <h3 class="font-script mt-2 text-4xl font-bold text-[#f4255f]">Unlock Your Link</h3>
         <p class="mt-2 text-sm leading-relaxed text-[#6d4551]">
-          Removes the preview watermark permanently and generates a <strong>unique private link</strong> for <span class="r-name font-bold text-[#f4255f]">Kinza</span>, scannable QR code, and 9:16 HD video.
+          Complete your quick payment to unlock a <strong>unique short WhatsApp link</strong> &amp; scannable QR code for <span class="r-name font-bold text-[#f4255f]">Kinza</span> — all your edits and song are saved automatically.
         </p>
-        <div class="mt-4 flex items-baseline justify-center gap-2">
-          <span class="font-playfair text-4xl font-bold text-[#492730]">₹199</span>
-          <span class="text-base text-[#a68590] line-through">₹399</span>
-        </div>
-        <button id="demoUnlockBtn" type="button" class="btn-pink mt-5 min-h-[50px] w-full py-3 text-base">
-          Create Personal Link &amp; Remove Watermark
+        <button id="demoUnlockBtn" type="button" class="btn-pink mt-5 min-h-[52px] w-full py-3 text-base">
+          Pay &amp; Unlock Link →
         </button>
-        <p class="mt-2.5 text-xs text-[#9b7a85]">Instant link creation active · Payment gateway ready to wire later</p>
+        <p class="mt-2.5 text-xs text-[#9b7a85]">Secure UPI &amp; Card checkout via SuperProfile · Auto-returns unlocked</p>
       </div>
 
       <div id="payUnlocked" class="hidden space-y-3">
@@ -3838,16 +3834,26 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     });
 
 
+    const SUPERPROFILE_CHECKOUT_URL = 'https://superprofile.bio/vp/unlock-your-custom-birthday-surprise-link-';
     document.getElementById('bottomOrderBtn').addEventListener('click', () => {
+      saveDraftToStorage();
       document.getElementById('payModal').classList.remove('hidden');
       document.getElementById('payModal').classList.add('flex');
-      unlockOrder();
+      if (isOrderUnlocked) {
+        unlockOrder();
+      } else {
+        document.getElementById('payLocked').classList.remove('hidden');
+        document.getElementById('payUnlocked').classList.add('hidden');
+      }
     });
     document.getElementById('closePayBtn').addEventListener('click', () => {
       document.getElementById('payModal').classList.add('hidden');
       document.getElementById('payModal').classList.remove('flex');
     });
-    document.getElementById('demoUnlockBtn').addEventListener('click', unlockOrder);
+    document.getElementById('demoUnlockBtn').addEventListener('click', () => {
+      saveDraftToStorage();
+      window.location.href = SUPERPROFILE_CHECKOUT_URL;
+    });
     document.getElementById('copyLinkBtn').addEventListener('click', () => {
       const inp = document.getElementById('generatedLinkInput'), val = inp.value;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3889,7 +3895,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     window.addEventListener('DOMContentLoaded', () => {
       const isRecipient = loadFromHash();
       const params = new URLSearchParams(window.location.search);
-      const hasUnlockRedirect = params.has('unlocked') || params.has('sp_key');
+      const hasUnlockRedirect = (params.get('unlock') === 'sp_bday_8x9k2m') || params.has('unlocked') || params.has('sp_key');
       if (!isRecipient) {
         restoreDraftFromStorage();
       }
