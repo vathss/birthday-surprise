@@ -1261,7 +1261,7 @@
       height: 40px;
       background: #0d0d11;
       color: #fff;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       gap: 10px;
@@ -1271,13 +1271,12 @@
       border-bottom: 1px solid rgba(255,255,255,0.1);
       box-shadow: 0 4px 16px rgba(0,0,0,0.22);
     }
-    body.recipient-mode #topOfferBar,
-    body.unlocked-mode #topOfferBar {
-      display: none !important;
+    body.offer-active:not(.recipient-mode):not(.unlocked-mode) #topOfferBar {
+      display: flex;
     }
-    body:not(.recipient-mode):not(.unlocked-mode) #backArrowBtn,
-    body:not(.recipient-mode):not(.unlocked-mode) #speakerBtn,
-    body:not(.recipient-mode):not(.unlocked-mode) #fsBtn {
+    body.offer-active:not(.recipient-mode):not(.unlocked-mode) #backArrowBtn,
+    body.offer-active:not(.recipient-mode):not(.unlocked-mode) #speakerBtn,
+    body.offer-active:not(.recipient-mode):not(.unlocked-mode) #fsBtn {
       top: 50px !important;
     }
     #topOfferBar .offer-timer-pill {
@@ -3436,7 +3435,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
           notes: state.customNotes,
           introSticker: state.introSticker,
           outroSticker: state.outroSticker,
-          unlocked: isOrderUnlocked,
+          paidV2: isOrderUnlocked,
           giftId: savedGiftId || currentGiftId || ''
         }));
       } catch (e) {}
@@ -3468,7 +3467,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
           }));
         }
         if (typeof d.volume === 'number') state.volume = Math.max(0, Math.min(1, d.volume));
-        if (d.unlocked) isOrderUnlocked = true;
+        if (d.paidV2 === true) isOrderUnlocked = true; // Ignore old pre-SuperProfile free unlocks
         if (d.giftId) { savedGiftId = d.giftId; currentGiftId = d.giftId; }
         // Hydrate editor input fields
         const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
@@ -4140,14 +4139,12 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     // Live 15-minute offer countdown timer (top black bar + checkout popup)
     (function initOfferTimer() {
       const KEY = 'hb_offer_end_ts_1h';
+      const ACTIVE_KEY = 'hb_offer_active_v1';
       const DURATION = 60 * 60 * 1000;
       let endTs = 0;
-      try { endTs = Number(localStorage.getItem(KEY) || 0); } catch (e) {}
-      if (!endTs || endTs <= Date.now()) {
-        endTs = Date.now() + DURATION;
-        try { localStorage.setItem(KEY, String(endTs)); } catch (e) {}
-      }
+      let tickInterval = null;
       const tick = () => {
+        if (!endTs) return;
         let left = Math.max(0, Math.floor((endTs - Date.now()) / 1000));
         if (left === 0) {
           endTs = Date.now() + DURATION;
@@ -4163,10 +4160,29 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         if (t1) t1.textContent = txt;
         if (t2) t2.textContent = txt;
       };
-      tick();
-      setInterval(tick, 1000);
+      window.activateOfferBar = function activateOfferBar() {
+        try {
+          endTs = Number(localStorage.getItem(KEY) || 0);
+          if (!endTs || endTs <= Date.now()) {
+            endTs = Date.now() + DURATION;
+            localStorage.setItem(KEY, String(endTs));
+          }
+          localStorage.setItem(ACTIVE_KEY, '1');
+        } catch (e) {
+          if (!endTs || endTs <= Date.now()) endTs = Date.now() + DURATION;
+        }
+        document.body.classList.add('offer-active');
+        tick();
+        if (!tickInterval) tickInterval = setInterval(tick, 1000);
+      };
+      try {
+        if (localStorage.getItem(ACTIVE_KEY) === '1' && !isOrderUnlocked && !(window.location.hash && (window.location.hash.includes('d=') || window.location.hash.includes('gift=')))) {
+          window.activateOfferBar();
+        }
+      } catch (e) {}
     })();
     function openCheckoutModal() {
+      if (typeof window.activateOfferBar === 'function' && !isOrderUnlocked) window.activateOfferBar();
       saveDraftToStorage();
       document.getElementById('payModal').classList.remove('hidden');
       document.getElementById('payModal').classList.add('flex');
@@ -4179,6 +4195,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     }
     document.getElementById('topOfferBtn')?.addEventListener('click', openCheckoutModal);
     document.getElementById('bottomOrderBtn').addEventListener('click', () => {
+      if (typeof window.activateOfferBar === 'function' && !isOrderUnlocked) window.activateOfferBar();
       saveDraftToStorage();
       document.getElementById('payModal').classList.remove('hidden');
       document.getElementById('payModal').classList.add('flex');
