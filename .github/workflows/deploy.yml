@@ -1,0 +1,30 @@
+name: Deploy Birthday Site
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and extract site files
+        run: |
+          pip install -q gdown
+          mkdir -p music
+          for id in 1fijIi-qglWSJ_JGGw8c_5LPu8wNCp-X_ 1S73jadA0qD-6bLReDqeMdv2zpg6MRpPh 1Ad8X2xGTzGIa2Kl7y1reh9ulyQY6ZwkN 1d9OoS9aCYuF7hg7qsmurcEN85JRk_x43; do
+            gdown --id "$id" -O part.zip
+            unzip -o part.zip
+            rm -f part.zip
+          done
+          ls -la index.html music/
+      - name: Commit and push site files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html music/
+          git diff --cached --quiet || git commit -m "Deploy birthday surprise site and 14 MP3s"
+          git push origin main
