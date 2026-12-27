@@ -2082,7 +2082,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
 
         <!-- Step 2: Copy Short Link -->
         <div>
-          <p class="mb-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#8c6472]">2. Your Private Link</p>
+          <div class="mb-1 flex items-center justify-between gap-2"><p class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#8c6472]">2. Your Permanent Link</p><span class="text-[9.5px] font-bold text-emerald-600">✓ Never expires</span></div>
           <div class="flex items-center gap-1.5 rounded-2xl border border-pink-200 bg-[#fff7f9] p-1.5">
             <input id="generatedLinkInput" type="text" readonly class="min-w-0 flex-1 bg-transparent px-2 text-xs font-semibold text-[#492730] outline-none" />
             <button id="copyLinkBtn" type="button" class="btn-pink shrink-0 px-4 py-2 text-xs font-bold">Copy</button>
@@ -3673,21 +3673,115 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       return 'https://vathss.github.io/birthday-surprise/';
     }
 
+    async function deflateToB64Url(str) {
+      if (typeof CompressionStream === 'undefined') return null;
+      const cs = new CompressionStream('deflate-raw');
+      const writer = cs.writable.getWriter();
+      writer.write(new TextEncoder().encode(str));
+      writer.close();
+      const buf = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function inflateFromB64Url(b64u) {
+      if (typeof DecompressionStream === 'undefined') return null;
+      const b64 = b64u.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64u.length + 3) % 4);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(bytes);
+      writer.close();
+      return await new Response(ds.readable).text();
+    }
+
+    function buildCompactGiftPayload(giftId) {
+      const p = {};
+      if (giftId) p.id = giftId;
+      if (state.name && state.name !== 'Kinza') p.n = state.name;
+      if (state.sender && state.sender !== 'Aarav') p.s = state.sender;
+      const defWords = ['Kinza', 'makes', 'life', 'beautiful'];
+      if (JSON.stringify(state.words) !== JSON.stringify(defWords)) p.w = state.words;
+      if (state.letter && state.letter !== LETTER_TEMPLATES.romantic) p.l = state.letter;
+      const ckIdx = CAKE_CATALOG.findIndex((c) => c.id === state.cake);
+      if (ckIdx >= 0 && state.cake !== 'cake_princess') p.ci = ckIdx;
+      const wtKeys = Object.keys(BALLOON_WORD_THEMES || {});
+      const wtIdx = wtKeys.indexOf(state.wordTheme || 'pastel');
+      if (wtIdx > 0 && state.wordTheme !== 'pastel') p.wi = wtIdx;
+      const sgId = state.song === 'custom' ? 'en_hbd_2026' : state.song;
+      const sgIdx = BIRTHDAY_TRACKS.findIndex((t) => t.id === sgId);
+      if (sgIdx >= 0 && sgId !== 'en_hbd_2026') p.si = sgIdx;
+      const vol = Math.round(state.volume * 100);
+      if (vol !== 65) p.v = vol;
+      const txDiff = Object.keys(state.texts || {}).reduce((acc, k) => {
+        if (state.texts[k] !== DEFAULT_TEXTS[k]) acc[k] = state.texts[k];
+        return acc;
+      }, {});
+      if (Object.keys(txDiff).length) p.tx = txDiff;
+      const notesNow = ensureCustomNotes().map((n) => ({ t: n.t, b: n.b }));
+      const notesDef = (typeof DEFAULT_NOTES !== 'undefined' ? DEFAULT_NOTES : []).map((n) => ({ t: n.t, b: n.b }));
+      if (JSON.stringify(notesNow) !== JSON.stringify(notesDef)) {
+        p.nt = notesNow.map((n) => [n.t, n.b]);
+      }
+      const isIdx = (typeof INTRO_STICKERS !== 'undefined') ? INTRO_STICKERS.findIndex((x) => x.id === state.introSticker) : -1;
+      if (isIdx > 0) p.ii = isIdx;
+      const osIdx = (typeof OUTRO_STICKERS !== 'undefined') ? OUTRO_STICKERS.findIndex((x) => x.id === state.outroSticker) : -1;
+      if (osIdx > 0) p.oi = osIdx;
+      return p;
+    }
+
+    function applyDecodedGiftData(d) {
+      if (!d || typeof d !== 'object') return;
+      if (d.n) state.name = d.n;
+      if (d.s) state.sender = d.s;
+      if (Array.isArray(d.w) && d.w.length >= 3 && d.w.length <= 5) state.words = d.w;
+      if (d.l) state.letter = d.l;
+      if (typeof d.ci === 'number' && CAKE_CATALOG[d.ci]) state.cake = CAKE_CATALOG[d.ci].id;
+      else if (d.ck && CAKE_CATALOG.some((c) => c.id === d.ck)) state.cake = d.ck;
+      const wtKeys = Object.keys(BALLOON_WORD_THEMES || {});
+      if (typeof d.wi === 'number' && wtKeys[d.wi]) state.wordTheme = wtKeys[d.wi];
+      else if (d.wt && BALLOON_WORD_THEMES[d.wt]) state.wordTheme = d.wt;
+      if (typeof d.si === 'number' && BIRTHDAY_TRACKS[d.si]) state.song = BIRTHDAY_TRACKS[d.si].id;
+      else if (d.sg && BIRTHDAY_TRACKS.some((t) => t.id === d.sg)) state.song = d.sg;
+      if (typeof d.v === 'number') setVolume(d.v / 100);
+      if (typeof d.ii === 'number' && typeof INTRO_STICKERS !== 'undefined' && INTRO_STICKERS[d.ii]) state.introSticker = INTRO_STICKERS[d.ii].id;
+      else if (d.is) state.introSticker = d.is;
+      if (typeof d.oi === 'number' && typeof OUTRO_STICKERS !== 'undefined' && OUTRO_STICKERS[d.oi]) state.outroSticker = OUTRO_STICKERS[d.oi].id;
+      else if (d.os) state.outroSticker = d.os;
+      if (d.tx && typeof d.tx === 'object') state.texts = { ...DEFAULT_TEXTS, ...d.tx };
+      if (Array.isArray(d.nt) && d.nt.length) {
+        state.customNotes = d.nt.map((n) => Array.isArray(n) ? { t: String(n[0] || ''), b: String(n[1] || '') } : { t: String(n.t || ''), b: String(n.b || '') });
+      } else if (d.tx) {
+        state.customNotes = [0,1,2,3].map((i) => ({
+          t: d.tx['r'+i+'t'] || DEFAULT_NOTES[i].t,
+          b: d.tx['r'+i+'b'] || DEFAULT_NOTES[i].b,
+        }));
+      }
+      state.isRecipientLink = true;
+      document.body.classList.add('recipient-mode', 'unlocked-mode');
+    }
+
     function mintUniqueCustomLink(reuseId = '') {
       const rand = Math.random().toString(36).slice(2, 6).toUpperCase(), stamp = String(Date.now()).slice(-4);
       const cleanName = (state.name || 'LOVE').replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase() || 'LOVE';
       const giftId = reuseId || `HB-${cleanName}-${rand}${stamp}`;
       currentGiftId = giftId;
-      const payload = {
-        id: giftId, n: state.name, s: state.sender, w: state.words, l: state.letter,
-        ck: state.cake, wt: state.wordTheme || 'pastel', sg: state.song === 'custom' ? 'en_hbd_2026' : state.song, v: Math.round(state.volume * 100),
-        tx: Object.keys(state.texts || {}).reduce((acc, k) => { if (state.texts[k] !== DEFAULT_TEXTS[k]) acc[k] = state.texts[k]; return acc; }, {}),
-        nt: ensureCustomNotes().map((n) => ({ t: n.t, b: n.b })),
-        is: state.introSticker || 'intro_bears',
-        os: state.outroSticker || 'outro_bears'
-      };
+      const payload = buildCompactGiftPayload(giftId);
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      return { giftId, url: `${getLiveBaseUrl()}#gift=${giftId}&d=${encoded}` };
+      return { giftId, payload, url: `${getLiveBaseUrl()}#d=${encoded}` };
+    }
+
+    async function mintPermanentCompressedUrl(giftId, payload, fallbackUrl) {
+      try {
+        const z = await deflateToB64Url(JSON.stringify(payload));
+        if (z && z.length < fallbackUrl.length) {
+          return `${getLiveBaseUrl()}#z=${z}`;
+        }
+      } catch (e) {}
+      return fallbackUrl;
     }
 
     function loadFromHash() {
@@ -3716,6 +3810,11 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         document.body.classList.add('recipient-mode', 'unlocked-mode');
         return true;
       }
+      if (window.location.hash.includes('z=')) {
+        state.isRecipientLink = true;
+        document.body.classList.add('recipient-mode', 'unlocked-mode');
+        return true;
+      }
       if (!window.location.hash.includes('d=')) return false;
       try {
         const d = JSON.parse(decodeURIComponent(escape(atob(window.location.hash.split('d=')[1].split('&')[0]))));
@@ -3738,8 +3837,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
             b: d.tx['r'+i+'b'] || DEFAULT_NOTES[i].b,
           }));
         }
-        state.isRecipientLink = true;
-        document.body.classList.add('recipient-mode', 'unlocked-mode');
+        applyDecodedGiftData(d);
         return true;
       } catch (e) { return false; }
     }
@@ -3917,15 +4015,14 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       }
       if (typeof syncWaPreview === 'function') syncWaPreview();
 
-      // Automatically shorten every user's unique link & refresh QR code + WhatsApp preview!
+      // Build permanent compressed GitHub Pages link (#z=) — NEVER expires, zero third-party shorteners!
       const reqId = giftId;
-      autoShortenGiftUrl(fullUrl).then((shortUrl) => {
+      mintPermanentCompressedUrl(giftId, minted.payload, fullUrl).then((permUrl) => {
         if (savedGiftId !== reqId) return;
-        if (shortUrl && shortUrl !== fullUrl) {
-          linkInp.value = shortUrl;
-          drawQR(shortUrl);
+        if (permUrl) {
+          linkInp.value = permUrl;
+          drawQR(permUrl);
           if (typeof syncWaPreview === 'function') syncWaPreview();
-          showToast('Short link ready! ✨');
         }
       });
     }
@@ -4518,8 +4615,15 @@ Every smile you share, every gentle word you speak, and every moment we spend to
 
     window.addEventListener('pointerdown', (e) => { if (!e.target.closest('#editorModal, #payModal')) spawnTouchSparkle(e.clientX, e.clientY, 6); });
     window.addEventListener('resize', () => { resizeOverlays(); resizeCakeCanvas(); });
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const isRecipient = loadFromHash();
+      if (window.location.hash.includes('z=')) {
+        try {
+          const rawZ = window.location.hash.split('z=')[1].split('&')[0];
+          const jsonStr = await inflateFromB64Url(rawZ);
+          if (jsonStr) applyDecodedGiftData(JSON.parse(jsonStr));
+        } catch (e) {}
+      }
       const params = new URLSearchParams(window.location.search);
       const hasUnlockRedirect = (params.get('unlock') === 'sp_bday_8x9k2m') || params.has('unlocked') || params.has('sp_key');
       if (!isRecipient) {
