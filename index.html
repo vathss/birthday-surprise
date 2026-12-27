@@ -2024,6 +2024,34 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     </div>
   </div>
 
+  <!-- LIVE MOBILE FRAME PREVIEW MODAL (EXACT RECIPIENT EXPERIENCE) -->
+  <div id="mobilePreviewModal" class="fixed inset-0 z-[95] hidden flex-col items-center justify-center bg-black/85 p-3 backdrop-blur-md">
+    <div class="mb-2.5 flex w-full max-w-[360px] items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-2">
+        <span class="inline-block h-2 w-2 rounded-full bg-emerald-400"></span>
+        <span class="text-xs font-bold tracking-wide text-white/95">Recipient Phone Preview</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="mobilePreviewReplayBtn" type="button" class="rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold text-white hover:bg-white/25 active:scale-95">↻ Replay</button>
+        <button id="mobilePreviewCloseBtn" type="button" class="rounded-full bg-pink-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-pink-500 active:scale-95">✕ Close</button>
+      </div>
+    </div>
+    <!-- Realistic Dummy Smartphone Frame -->
+    <div class="relative flex flex-col items-center rounded-[42px] border-[8px] border-[#1f1f26] bg-[#111116] p-1.5 shadow-[0_24px_80px_rgba(0,0,0,0.75)] ring-1 ring-white/15" style="width:min(338px, 86vw); height:min(690px, 80dvh);">
+      <!-- Top speaker notch / dynamic island -->
+      <div class="pointer-events-none absolute top-2.5 left-1/2 z-20 flex h-5 w-24 -translate-x-1/2 items-center justify-center rounded-full bg-[#09090d]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#2a2a35]"></span>
+      </div>
+      <!-- Screen Viewport -->
+      <div class="relative h-full w-full overflow-hidden rounded-[32px] bg-black">
+        <iframe id="mobilePreviewFrame" title="Live Birthday Surprise Preview" class="h-full w-full border-0 bg-black" allow="autoplay; fullscreen" src="about:blank"></iframe>
+      </div>
+      <!-- Bottom Home Indicator Bar -->
+      <div class="pointer-events-none absolute bottom-2 left-1/2 z-20 h-1 w-24 -translate-x-1/2 rounded-full bg-white/35"></div>
+    </div>
+    <p class="mt-2.5 text-center text-[10.5px] text-white/60">This is the exact link your recipient sees — no edit buttons or skip button.</p>
+  </div>
+
   <div id="payModal" class="fixed inset-0 z-[80] hidden items-center justify-center overflow-y-auto bg-[#2d121d]/65 p-3 backdrop-blur-md sm:p-5">
     <div class="relative my-auto max-h-[92dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-3xl border border-pink-100 bg-white p-4 text-center shadow-2xl sm:max-w-md sm:p-6">
       <button id="closePayBtn" type="button" class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-pink-50 font-bold text-[#f4255f]">✕</button>
@@ -4775,12 +4803,44 @@ ${val}`)}`, '_blank', 'noopener');
         if (postPayHub) { postPayHub.classList.add('hidden'); postPayHub.classList.remove('flex'); }
         openEditor();
       });
-      document.getElementById('hubPreviewBtn')?.addEventListener('click', () => {
+      let lastMobilePreviewUrl = '';
+      const mobilePreviewModal = document.getElementById('mobilePreviewModal');
+      const mobilePreviewFrame = document.getElementById('mobilePreviewFrame');
+      const closeMobilePreview = () => {
+        if (mobilePreviewFrame) mobilePreviewFrame.src = 'about:blank';
+        if (mobilePreviewModal) { mobilePreviewModal.classList.add('hidden'); mobilePreviewModal.classList.remove('flex'); }
+        if (postPayHub) { postPayHub.classList.remove('hidden'); postPayHub.classList.add('flex'); }
+      };
+      document.getElementById('mobilePreviewCloseBtn')?.addEventListener('click', () => {
         sfxClick();
+        closeMobilePreview();
+      });
+      document.getElementById('mobilePreviewReplayBtn')?.addEventListener('click', () => {
+        sfxClick();
+        if (mobilePreviewFrame && lastMobilePreviewUrl) {
+          mobilePreviewFrame.src = 'about:blank';
+          setTimeout(() => { mobilePreviewFrame.src = lastMobilePreviewUrl; }, 60);
+        }
+      });
+      document.getElementById('hubPreviewBtn')?.addEventListener('click', async () => {
+        sfxClick();
+        try { if (typeof customAudio !== 'undefined' && customAudio && !customAudio.paused) customAudio.pause(); } catch (e) {}
+        const giftId = (typeof currentGiftId !== 'undefined' && currentGiftId) ? currentGiftId : 'PREVIEW';
+        const payload = (typeof buildCompactGiftPayload === 'function') ? buildCompactGiftPayload(giftId) : {};
+        const fallbackUrl = `${window.location.origin}${window.location.pathname}#d=${btoa(unescape(encodeURIComponent(JSON.stringify(payload))))}`;
+        let previewUrl = fallbackUrl;
+        try {
+          if (typeof mintPermanentCompressedUrl === 'function') {
+            previewUrl = await mintPermanentCompressedUrl(giftId, payload, fallbackUrl);
+          }
+        } catch (e) {}
+        lastMobilePreviewUrl = previewUrl;
         if (postPayHub) { postPayHub.classList.add('hidden'); postPayHub.classList.remove('flex'); }
-        saveWorkSession({ started: true, hubOpen: false, editorOpen: false, screen: 0 });
-        hideIntroCompletely();
-        goScreen(0);
+        if (mobilePreviewModal) { mobilePreviewModal.classList.remove('hidden'); mobilePreviewModal.classList.add('flex'); }
+        if (mobilePreviewFrame) {
+          mobilePreviewFrame.src = 'about:blank';
+          setTimeout(() => { mobilePreviewFrame.src = previewUrl; }, 40);
+        }
       });
     });
     // =========================================================================
