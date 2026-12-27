@@ -4486,7 +4486,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       if (!el) return;
       let userCustomized = false;
       let showT = null, hideT = null, repeatT = null;
-      const isRecip = () => document.body.classList.contains('recipient-mode') || (window.location.hash && (window.location.hash.includes('d=') || window.location.hash.includes('gift=')));
+      const isRecip = () => document.body.classList.contains('recipient-mode') || (window.location.hash && (window.location.hash.includes('z=') || window.location.hash.includes('d=') || window.location.hash.includes('gift=')));
       const hide = () => { el.classList.remove('guide-show'); };
       const runPulse = () => {
         if (userCustomized || isRecip() || document.body.classList.contains('editor-open')) return;
@@ -5236,7 +5236,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         tunnelRaf = null;
         renderTunnel();
         if (skipBtn) {
-          if (state.isRecipientLink || window.__PRELOADED_GIFT__ || (window.location.hash && (window.location.hash.includes('d=') || window.location.hash.includes('gift=')))) {
+          if (state.isRecipientLink || window.__PRELOADED_GIFT__ || (window.location.hash && (window.location.hash.includes('z=') || window.location.hash.includes('d=') || window.location.hash.includes('gift=')))) {
             skipBtn.classList.add('hidden'); skipBtn.classList.remove('preview-skip-pill'); skipBtn.style.display = 'none';
           } else {
             skipBtn.classList.remove('hidden'); skipBtn.classList.add('preview-skip-pill'); skipBtn.style.display = 'inline-flex';
@@ -5396,7 +5396,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       const isRecipientUrlNow = !!(
         state.isRecipientLink ||
         window.__PRELOADED_GIFT__ ||
-        (window.location.hash && (window.location.hash.includes('d=') || window.location.hash.includes('gift=')))
+        (window.location.hash && (window.location.hash.includes('z=') || window.location.hash.includes('d=') || window.location.hash.includes('gift=')))
       );
       if (fsEntryGate && isRecipientUrlNow) {
         fsEntryGate.style.display = 'flex';
