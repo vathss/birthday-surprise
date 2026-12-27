@@ -2008,9 +2008,9 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     </div>
   </div>
 
-  <div id="payModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-[#2d121d]/60 p-4 backdrop-blur-md">
-    <div class="relative w-full max-w-md rounded-3xl border border-pink-100 bg-white p-6 text-center shadow-2xl">
-      <button id="closePayBtn" type="button" class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-pink-50 font-bold text-[#f4255f]">✕</button>
+  <div id="payModal" class="fixed inset-0 z-[80] hidden items-center justify-center overflow-y-auto bg-[#2d121d]/65 p-3 backdrop-blur-md sm:p-5">
+    <div class="relative my-auto max-h-[92dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-3xl border border-pink-100 bg-white p-4 text-center shadow-2xl sm:max-w-md sm:p-6">
+      <button id="closePayBtn" type="button" class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-pink-50 font-bold text-[#f4255f]">✕</button>
 
       <div id="payLocked" class="text-left">
         <div class="mb-3 flex items-center justify-between gap-2 rounded-2xl bg-[#111116] px-3.5 py-2 text-white">
@@ -2048,12 +2048,14 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         <p class="mt-2 text-center text-[10px] font-medium text-[#8c6472]">🔒 Secure UPI / Card via SuperProfile · Instant Auto-Unlock</p>
       </div>
 
-      <div id="payUnlocked" class="hidden space-y-3">
-        <span class="inline-block rounded-full bg-emerald-50 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-600">✓ Thank You · Order Ready</span>
-        <h3 class="font-script text-3xl font-bold leading-tight text-[#f4255f] sm:text-4xl">Your Gift is Ready!</h3>
-        <p class="text-[11px] font-semibold text-[#8c6472]">Order ID: <span id="uniqueGiftId" class="font-mono font-bold text-[#f4255f]">HB-0000</span></p>
+      <div id="payUnlocked" class="hidden space-y-2.5 text-left">
+        <div class="pr-8 text-center sm:pr-0">
+          <span class="inline-block rounded-full bg-emerald-50 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-600">✓ Ready to Share</span>
+          <h3 class="mt-1 font-playfair text-2xl font-bold leading-tight text-[#492730]">Your Gift Link is Ready!</h3>
+          <p class="mt-0.5 text-[10.5px] font-medium text-[#8c6472]">Order ID: <span id="uniqueGiftId" class="font-mono font-bold text-[#f4255f]">HB-0000</span></p>
+        </div>
 
-        <div id="liveDomainSetup" class="hidden rounded-2xl border border-pink-200 bg-pink-50/70 p-2.5 text-left">
+        <div id="liveDomainSetup" class="hidden rounded-2xl border border-pink-200 bg-pink-50/70 p-2.5">
           <label for="liveDomainInput" class="block text-[11px] font-bold text-[#7a2944]">Your GitHub Pages URL:</label>
           <div class="mt-1 flex gap-1.5">
             <input id="liveDomainInput" type="url" placeholder="https://vathss.github.io/birthday-surprise/" class="w-full rounded-xl border border-pink-200 bg-white px-2.5 py-1.5 text-xs text-[#492730] outline-none" />
@@ -2061,39 +2063,50 @@ Every smile you share, every gentle word you speak, and every moment we spend to
           </div>
         </div>
 
-        <div class="flex flex-col items-center rounded-2xl border border-pink-100 bg-[#fff9fb] p-3 shadow-sm">
-          <canvas id="qrCanvas" width="240" height="240" class="h-[154px] w-[154px] rounded-xl border border-pink-100 bg-white p-1.5 shadow-sm"></canvas>
-          <p class="mt-1.5 text-[11px] font-semibold text-[#7a5260]">Scan to open instantly</p>
-          <button id="downloadQrBtn" type="button" class="mt-1.5 rounded-full border border-pink-200 bg-white px-4 py-1 text-[11px] font-bold text-[#f4255f] shadow-sm hover:bg-pink-50">⬇ Save QR</button>
-        </div>
-
-        <!-- Live WhatsApp Message Preview & Editable Text -->
-        <div class="space-y-2 rounded-2xl border border-emerald-200/80 bg-[#f0f7f2] p-2.5 text-left">
-          <div class="flex items-center justify-between">
-            <span class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700">WhatsApp Preview</span>
-            <span class="text-[10px] font-medium text-emerald-600">Edit text below</span>
+        <!-- Step 1: Compact WhatsApp Preview + Editable Text -->
+        <div class="space-y-2 rounded-2xl border border-emerald-200/80 bg-[#f2fbf4] p-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-700">1. Edit WhatsApp Message</span>
+            <span class="text-[10px] font-medium text-emerald-600">Live preview</span>
           </div>
           <div class="rounded-xl bg-[#d9fdd3] p-2.5 text-[11.5px] leading-snug text-[#111b21] shadow-sm">
             <div class="mb-1.5 rounded-lg bg-black/[0.05] px-2.5 py-1.5">
-              <p class="font-bold text-[#111b21]">A Special Birthday Surprise For You ❤️</p>
-              <p id="waPreviewDomain" class="text-[10px] text-[#54656f]">vathss.github.io</p>
+              <p class="truncate text-[11.5px] font-bold text-[#111b21]">A Special Birthday Surprise For You 🎉</p>
+              <p id="waPreviewDomain" class="truncate text-[10px] text-[#54656f]">vathss.github.io</p>
             </div>
-            <p id="waPreviewText" class="whitespace-pre-line">Happy Birthday Kinza! ❤️ Open your surprise:</p>
+            <p id="waPreviewText" class="whitespace-pre-line break-words">Happy Birthday! 🎉 A special birthday surprise is waiting for you:</p>
             <p id="waPreviewLink" class="mt-0.5 truncate font-medium text-[#027eb5] underline">https://vathss.github.io/birthday-surprise/</p>
           </div>
-          <textarea id="waShareMsgInput" rows="2" maxlength="220" placeholder="Write your WhatsApp message..." class="w-full resize-none rounded-xl border border-emerald-200 bg-white px-2.5 py-1.5 text-xs text-[#111b21] outline-none focus:border-emerald-400"></textarea>
+          <textarea id="waShareMsgInput" rows="2" maxlength="220" placeholder="Write your WhatsApp message..." class="w-full resize-none overflow-hidden rounded-xl border border-emerald-200 bg-white px-2.5 py-2 text-xs leading-snug text-[#111b21] outline-none focus:border-emerald-500"></textarea>
         </div>
 
-        <div class="flex items-center gap-2 rounded-2xl border border-pink-200 bg-[#fff7f9] p-2">
-          <input id="generatedLinkInput" type="text" readonly class="w-full bg-transparent px-2 text-xs font-medium text-[#492730] outline-none" />
-          <button id="copyLinkBtn" type="button" class="btn-pink shrink-0 px-4 py-2 text-xs">Copy</button>
+        <!-- Step 2: Copy Short Link -->
+        <div>
+          <p class="mb-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#8c6472]">2. Your Private Link</p>
+          <div class="flex items-center gap-1.5 rounded-2xl border border-pink-200 bg-[#fff7f9] p-1.5">
+            <input id="generatedLinkInput" type="text" readonly class="min-w-0 flex-1 bg-transparent px-2 text-xs font-semibold text-[#492730] outline-none" />
+            <button id="copyLinkBtn" type="button" class="btn-pink shrink-0 px-4 py-2 text-xs font-bold">Copy</button>
+          </div>
         </div>
 
+        <!-- Big Full-Width Primary CTA -->
+        <button id="waBtn" type="button" class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-600 active:scale-[0.99]">
+          <span>Share on WhatsApp</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <!-- Clean Secondary Row -->
         <div class="grid grid-cols-2 gap-2">
-          <button id="waBtn" type="button" class="min-h-[44px] rounded-full bg-emerald-500 px-3 py-2 text-xs font-bold text-white shadow">Share on WhatsApp</button>
-          <button id="editAfterUnlockBtn" type="button" class="btn-cream min-h-[44px] px-3 py-2 text-xs font-bold text-[#f4255f]">← Customize More</button>
+          <button id="editAfterUnlockBtn" type="button" class="flex min-h-[42px] items-center justify-center rounded-full border border-pink-200 bg-[#fff7f9] px-3 py-2 text-xs font-bold text-[#f4255f] transition hover:bg-pink-50 active:scale-95">← Edit Gift</button>
+          <button id="toggleQrBtn" type="button" class="flex min-h-[42px] items-center justify-center rounded-full border border-pink-200 bg-white px-3 py-2 text-xs font-bold text-[#6d4551] transition hover:bg-pink-50 active:scale-95">Show QR Code</button>
         </div>
-      </div>
+
+        <!-- Collapsible QR Code (cleanly hidden until tapped so Android fits 1 screen!) -->
+        <div id="qrCollapseBox" class="hidden flex-col items-center rounded-2xl border border-pink-100 bg-[#fff9fb] p-3 text-center">
+          <canvas id="qrCanvas" width="240" height="240" class="h-[140px] w-[140px] rounded-xl border border-pink-100 bg-white p-1.5 shadow-sm"></canvas>
+          <p class="mt-1.5 text-[11px] font-medium text-[#7a5260]">Scan to open on any phone</p>
+          <button id="downloadQrBtn" type="button" class="mt-1.5 rounded-full border border-pink-200 bg-white px-4 py-1 text-[11px] font-bold text-[#f4255f] shadow-sm hover:bg-pink-50">⬇ Save QR</button>
+        </div></div>
     </div>
   </div>
 
@@ -4428,6 +4441,20 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     document.getElementById('demoUnlockBtn').addEventListener('click', () => {
       saveDraftToStorage();
       window.location.href = SUPERPROFILE_CHECKOUT_URL;
+    });
+    
+    document.getElementById('toggleQrBtn')?.addEventListener('click', (e) => {
+      sfxClick();
+      const box = document.getElementById('qrCollapseBox');
+      if (!box) return;
+      const open = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !open);
+      box.classList.toggle('flex', open);
+      e.currentTarget.textContent = open ? 'Hide QR Code' : 'Show QR Code';
+      if (open) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+    });
+    document.getElementById('waShareMsgInput')?.addEventListener('input', (e) => {
+      if (typeof autoGrowTextarea === 'function') autoGrowTextarea(e.target, 52);
     });
     document.getElementById('copyLinkBtn').addEventListener('click', () => {
       const inp = document.getElementById('generatedLinkInput'), val = inp.value;
