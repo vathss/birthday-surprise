@@ -4474,7 +4474,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         if (!tickInterval) tickInterval = setInterval(tick, 1000);
       };
       try {
-        if (localStorage.getItem(ACTIVE_KEY) === '1' && !isOrderUnlocked && !(window.location.hash && (window.location.hash.includes('d=') || window.location.hash.includes('gift=')))) {
+        if (localStorage.getItem(ACTIVE_KEY) === '1' && !isOrderUnlocked && !(window.location.hash && (window.location.hash.includes('z=') || window.location.hash.includes('d=') || window.location.hash.includes('gift=')))) {
           window.activateOfferBar();
         }
       } catch (e) {}
