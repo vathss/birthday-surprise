@@ -2075,9 +2075,9 @@ Every smile you share, every gentle word you speak, and every moment we spend to
               <p id="waPreviewDomain" class="truncate text-[10px] text-[#54656f]">vathss.github.io</p>
             </div>
             <p id="waPreviewText" class="whitespace-pre-line break-words">Happy Birthday! 🎉 A special birthday surprise is waiting for you:</p>
-            <p id="waPreviewLink" class="mt-0.5 truncate font-medium text-[#027eb5] underline">https://vathss.github.io/birthday-surprise/</p>
+            <p id="waPreviewLink" class="mt-2 truncate font-medium text-[#027eb5] underline">https://vathss.github.io/birthday-surprise/</p>
           </div>
-          <textarea id="waShareMsgInput" rows="2" maxlength="220" placeholder="Write your WhatsApp message..." class="w-full resize-none overflow-hidden rounded-xl border border-emerald-200 bg-white px-2.5 py-2 text-xs leading-snug text-[#111b21] outline-none focus:border-emerald-500"></textarea>
+          <textarea id="waShareMsgInput" rows="2" maxlength="1000" placeholder="Write your WhatsApp message..." class="w-full resize-none overflow-y-auto rounded-xl border border-emerald-200 bg-white px-2.5 py-2 text-xs leading-snug text-[#111b21] outline-none focus:border-emerald-500" style="min-height:56px;max-height:240px;transition:none;"></textarea>
         </div>
 
         <!-- Step 2: Copy Short Link -->
@@ -3528,10 +3528,14 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       scheduleIdleGuide(state.screen);
     }
 
-    function autoGrowTextarea(el, minPx = 56) {
+    function autoGrowTextarea(el, minPx = 56, maxPx = 320) {
       if (!el) return;
+      const prevScroll = el.scrollTop;
       el.style.height = 'auto';
-      el.style.height = Math.max(minPx, el.scrollHeight + 4) + 'px';
+      const nextH = Math.min(maxPx, Math.max(minPx, el.scrollHeight + 6));
+      el.style.height = nextH + 'px';
+      el.style.overflowY = el.scrollHeight > maxPx ? 'auto' : 'hidden';
+      el.scrollTop = prevScroll;
     }
 
     function setEditorStep(step) {
@@ -3703,7 +3707,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       if (giftId) p.id = giftId;
       if (state.name && state.name !== 'Kinza') p.n = state.name;
       if (state.sender && state.sender !== 'Aarav') p.s = state.sender;
-      const defWords = ['Kinza', 'makes', 'life', 'beautiful'];
+      const defWords = [state.name || 'Kinza', 'makes', 'life', 'beautiful'];
       if (JSON.stringify(state.words) !== JSON.stringify(defWords)) p.w = state.words;
       if (state.letter && state.letter !== LETTER_TEMPLATES.romantic) p.l = state.letter;
       const ckIdx = CAKE_CATALOG.findIndex((c) => c.id === state.cake);
@@ -3738,6 +3742,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       if (d.n) state.name = d.n;
       if (d.s) state.sender = d.s;
       if (Array.isArray(d.w) && d.w.length >= 3 && d.w.length <= 5) state.words = d.w;
+      else if (d.n) state.words = [d.n, 'makes', 'life', 'beautiful'];
       if (d.l) state.letter = d.l;
       if (typeof d.ci === 'number' && CAKE_CATALOG[d.ci]) state.cake = CAKE_CATALOG[d.ci].id;
       else if (d.ck && CAKE_CATALOG.some((c) => c.id === d.ck)) state.cake = d.ck;
@@ -3774,11 +3779,56 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       return { giftId, payload, url: `${getLiveBaseUrl()}#d=${encoded}` };
     }
 
+    function encodeShortPlainZ(payload) {
+      const clean = { ...payload };
+      delete clean.id;
+      const keys = Object.keys(clean);
+      // Only use ultra-short plain format when there are no custom texts/notes/long letter
+      if (clean.tx || clean.nt || (clean.l && clean.l.length > 0)) return null;
+      if (clean.w && Array.isArray(clean.w)) return null;
+      const parts = [];
+      for (const k of keys) {
+        const v = clean[k];
+        if (v === undefined || v === null || v === '') continue;
+        parts.push(`${k}=${encodeURIComponent(String(v)).replace(/%20/g, '+')}`);
+      }
+      return parts.length ? `p.${parts.join(';')}` : 'p.';
+    }
+
+    function decodeShortPlainZ(rawZ) {
+      if (!rawZ || !rawZ.startsWith('p.')) return null;
+      const body = rawZ.slice(2);
+      const out = {};
+      if (!body) return out;
+      for (const pair of body.split(';')) {
+        if (!pair) continue;
+        const eq = pair.indexOf('=');
+        if (eq < 1) continue;
+        const k = pair.slice(0, eq);
+        const v = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, '%20'));
+        if (k === 'ci' || k === 'wi' || k === 'si' || k === 'v' || k === 'ii' || k === 'oi') {
+          const num = Number(v);
+          if (Number.isFinite(num)) out[k] = num;
+        } else {
+          out[k] = v;
+        }
+      }
+      return out;
+    }
+
     async function mintPermanentCompressedUrl(giftId, payload, fallbackUrl) {
       try {
-        const z = await deflateToB64Url(JSON.stringify(payload));
-        if (z && z.length < fallbackUrl.length) {
-          return `${getLiveBaseUrl()}#z=${z}`;
+        const sharePayload = { ...payload };
+        delete sharePayload.id;
+        const candidates = [];
+        const plain = encodeShortPlainZ(sharePayload);
+        if (plain) candidates.push(plain);
+        const z = await deflateToB64Url(JSON.stringify(sharePayload));
+        if (z) candidates.push(z);
+        candidates.sort((a, b) => a.length - b.length);
+        const best = candidates[0];
+        if (best && best.length < fallbackUrl.length) {
+          return `${getLiveBaseUrl()}#z=${best}`;
         }
       } catch (e) {}
       return fallbackUrl;
@@ -4014,6 +4064,10 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         waInp.value = savedWa || `Happy Birthday${state.name ? ' ' + state.name : ''}! 🎉 A special birthday surprise is waiting for you:`;
       }
       if (typeof syncWaPreview === 'function') syncWaPreview();
+      if (waInp && typeof autoGrowTextarea === 'function') {
+        requestAnimationFrame(() => autoGrowTextarea(waInp, 56, 240));
+        setTimeout(() => autoGrowTextarea(waInp, 56, 240), 120);
+      }
 
       // Build permanent compressed GitHub Pages link (#z=) — NEVER expires, zero third-party shorteners!
       const reqId = giftId;
@@ -4552,9 +4606,13 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       e.currentTarget.textContent = open ? 'Hide QR Code' : 'Show QR Code';
       if (open) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
     });
-    document.getElementById('waShareMsgInput')?.addEventListener('input', (e) => {
-      if (typeof autoGrowTextarea === 'function') autoGrowTextarea(e.target, 52);
-    });
+    const _waMsgEl = document.getElementById('waShareMsgInput');
+    if (_waMsgEl) {
+      const _fitWaMsg = () => { if (typeof autoGrowTextarea === 'function') autoGrowTextarea(_waMsgEl, 56, 240); };
+      ['input', 'keyup', 'change', 'focus'].forEach((ev) => _waMsgEl.addEventListener(ev, _fitWaMsg));
+      _waMsgEl.addEventListener('paste', () => setTimeout(_fitWaMsg, 0));
+      setTimeout(_fitWaMsg, 60);
+    }
     document.getElementById('copyLinkBtn').addEventListener('click', () => {
       const inp = document.getElementById('generatedLinkInput'), val = inp.value;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4586,7 +4644,9 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     document.getElementById('waBtn').addEventListener('click', () => {
       const val = document.getElementById('generatedLinkInput').value;
       const msg = getWaMessageText();
-      window.open(`https://wa.me/?text=${encodeURIComponent(`${msg} ${val}`)}`, '_blank', 'noopener');
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${msg}
+
+${val}`)}`, '_blank', 'noopener');
     });
     document.getElementById('downloadQrBtn')?.addEventListener('click', () => {
       const c = document.getElementById('qrCanvas');
@@ -4620,8 +4680,13 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       if (window.location.hash.includes('z=')) {
         try {
           const rawZ = window.location.hash.split('z=')[1].split('&')[0];
-          const jsonStr = await inflateFromB64Url(rawZ);
-          if (jsonStr) applyDecodedGiftData(JSON.parse(jsonStr));
+          if (rawZ && rawZ.startsWith('p.')) {
+            const parsed = decodeShortPlainZ(rawZ);
+            if (parsed) applyDecodedGiftData(parsed);
+          } else {
+            const jsonStr = await inflateFromB64Url(rawZ);
+            if (jsonStr) applyDecodedGiftData(JSON.parse(jsonStr));
+          }
         } catch (e) {}
       }
       const params = new URLSearchParams(window.location.search);
