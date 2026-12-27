@@ -579,17 +579,18 @@
       100% { transform: scale(1.01) translateY(-2px) rotate(0deg); }
     }
     .env-stage.stage-seal .envelope-lux {
-      animation: envAnticipate 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+      animation: envAnticipate 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
       filter: drop-shadow(0 18px 34px rgba(244, 37, 95, 0.38));
     }
     .env-seal-burst {
       position: absolute;
       left: 50%; top: 50%;
-      width: 24px; height: 24px;
+      width: 28px; height: 28px;
       border-radius: 999px;
       transform: translate(-50%, -50%) scale(0);
-      border: 3px solid rgba(231, 184, 111, 0.95);
-      box-shadow: 0 0 28px rgba(255, 198, 108, 0.85), inset 0 0 18px rgba(244, 37, 95, 0.45);
+      border: 3.5px solid rgba(244, 37, 95, 0.92);
+      background: radial-gradient(circle, rgba(255, 194, 218, 0.55) 0%, rgba(255, 122, 168, 0.25) 60%, transparent 100%);
+      box-shadow: 0 0 34px rgba(255, 105, 160, 0.88), 0 0 60px rgba(255, 170, 205, 0.55), inset 0 0 22px rgba(244, 37, 95, 0.5);
       pointer-events: none;
       z-index: 45;
       opacity: 0;
@@ -600,7 +601,7 @@
       100% { transform: translate(-50%, -50%) scale(7.5); opacity: 0; }
     }
     .env-stage.stage-seal .env-seal-burst {
-      animation: sealRingBurst 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: sealRingBurst 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .env-flap-3d {
       position: absolute;
@@ -608,7 +609,7 @@
       height: 53%;
       background: linear-gradient(180deg, #fce1ea 0%, #f1b6cb 68%, #e89cb8 100%);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
-      border-top: 2px solid #e7b86f;
+      border-top: 2px solid #f472a4;
       box-shadow: inset 0 -10px 24px rgba(173, 44, 92, 0.16);
       transform-origin: top center;
       transform: rotateX(0deg);
@@ -616,7 +617,7 @@
       z-index: 30;
       pointer-events: none;
       backface-visibility: visible;
-      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
     }
     .env-stage.stage-flap .env-flap-3d {
       opacity: 0.98;
@@ -641,14 +642,14 @@
       pointer-events: none;
       overflow: hidden;
       transition:
-        clip-path 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.82s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.24s ease;
+        clip-path 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease;
     }
     .postcard-shimmer {
       position: absolute;
       inset: 0;
-      background: linear-gradient(120deg, transparent 22%, rgba(255, 224, 158, 0.55) 48%, rgba(255, 255, 255, 0.78) 52%, transparent 76%);
+      background: linear-gradient(120deg, transparent 22%, rgba(255, 175, 210, 0.62) 48%, rgba(255, 240, 247, 0.85) 52%, transparent 76%);
       transform: translateX(-140%);
       pointer-events: none;
     }
@@ -662,7 +663,7 @@
       transform: translateY(-108px) scale(1.08);
     }
     .env-stage.stage-rise .postcard-shimmer {
-      animation: shimmerSweep 0.85s ease-out 0.12s forwards;
+      animation: shimmerSweep 1.25s ease-out 0.2s forwards;
     }
     .env-stage.stage-rise .envelope-lux {
       animation: none !important;
@@ -2920,8 +2921,8 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       }
     }
 
-    function burstConfetti(cx = window.innerWidth / 2, cy = window.innerHeight / 2, count = 52) {
-      const cols = ['#f4255f', '#ff7aa8', '#ffd166', '#9ad9f5', '#c5a3ff', '#8ae6c6', '#f2c179'];
+    function burstConfetti(cx = window.innerWidth / 2, cy = window.innerHeight / 2, count = 52, customCols = null) {
+      const cols = customCols || ['#f4255f', '#ff7aa8', '#ffd166', '#9ad9f5', '#c5a3ff', '#8ae6c6', '#f2c179'];
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2, sp = 2.8 + Math.random() * 7.2;
         burstItems.push({
@@ -3535,7 +3536,8 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     }
 
     function setEditorStep(step) {
-      state.editorStep = Math.max(1, Math.min(4, step));
+      const _stepNum = Number(step);
+      state.editorStep = Number.isFinite(_stepNum) ? Math.max(1, Math.min(4, _stepNum)) : 1;
       const titles = ['Customize Your Gift', 'Your Personal Letter', 'Pick a Song', 'Optional Page Texts'];
       const subs = [
         'Enter names, pick a cake & stickers — updates live',
@@ -4106,13 +4108,14 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       const rect = stg.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      burstConfetti(cx, cy, 24);
+      const PINK_WAVE = ['#f4255f', '#ff4d88', '#ff7aa8', '#ffa3c7', '#ffc2da', '#ffe0ec', '#fff0f6'];
+      burstConfetti(cx, cy, 28, PINK_WAVE);
 
       setTimeout(() => {
         if (state.screen !== 4) return;
         sfxEnvelopeOpen();
         stg.classList.add('stage-flap');
-      }, 240);
+      }, 550);
 
       setTimeout(() => {
         if (state.screen !== 4) return;
@@ -4120,10 +4123,8 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         const cv = document.getElementById('envClosedView');
         const ov = document.getElementById('envOpenView');
         const lc = document.getElementById('letterCardTap');
-        // Hide the closed envelope title & let the envelope fade smoothly beneath
         const envTitle = cv.querySelector('h2');
         if (envTitle) envTitle.style.opacity = '0';
-        // Bring the REAL letter card directly out of the envelope pocket — zero swap, zero disappearing card!
         ov.classList.remove('hidden');
         ov.classList.add('flex');
         cv.classList.add('hidden');
@@ -4131,9 +4132,9 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         lc.classList.remove('postcard-unfold');
         void lc.offsetWidth;
         lc.classList.add('postcard-unfold');
-        burstConfetti(window.innerWidth / 2, window.innerHeight * 0.42, 42);
-        setTimeout(() => { if (state.screen === 4) startTypewriter(); }, 520);
-      }, 460);
+        burstConfetti(window.innerWidth / 2, window.innerHeight * 0.42, 44, PINK_WAVE);
+        setTimeout(() => { if (state.screen === 4) startTypewriter(); }, 950);
+      }, 1450);
     });
     document.getElementById('letterCardTap').addEventListener('click', () => { if (!twFullDone) finishTypewriterNow(); });
 
@@ -4161,6 +4162,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     });
 
     const openEditor = (startStep = 1) => {
+      startStep = (typeof startStep === 'number' && Number.isFinite(startStep)) ? startStep : 1;
       document.getElementById('editorModal').classList.remove('hidden');
       document.getElementById('editorModal').classList.add('flex');
       setEditorStep(startStep || 1);
@@ -4234,7 +4236,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
     document.querySelectorAll('#tplCountTabs .tpl-c-btn').forEach((btn) => {
       btn.addEventListener('click', () => renderBalloonTplGrid(Number(btn.dataset.tplc)));
     });
-    document.getElementById('bottomCustomizeBtn').addEventListener('click', openEditor);
+    document.getElementById('bottomCustomizeBtn').addEventListener('click', () => openEditor(1));
     document.getElementById('closeEditorBtn').addEventListener('click', () => closeEditor(true));
     document.getElementById('edDoneAnyBtn')?.addEventListener('click', () => { sfxClick(); closeEditor(true); });
     document.getElementById('editorModal')?.addEventListener('click', (e) => { if (e.target && e.target.id === 'editorModal') closeEditor(true); });
