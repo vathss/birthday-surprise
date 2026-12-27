@@ -4720,8 +4720,9 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       const flash = document.getElementById('portalFlash');
       if (!overlay || !canvas || !pull || !leftP || !rightP || !track || !tape) return;
 
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
       let cw = 1, ch = 1;
+      let activeDpr = 1;
       let progress = 0.10;
       let dragging = false;
       let autoZipping = false;
@@ -4730,6 +4731,10 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       let warpSpeed = 1.0;
       let tunnelTime = 0;
       let tunnelRaf = null;
+      let accelRaf = null;
+      let lastTunnelTs = 0;
+      let pendingZipP = null;
+      let zipGeoRaf = null;
       let lastTickY = 0;
 
 
@@ -4780,20 +4785,28 @@ Every smile you share, every gentle word you speak, and every moment we spend to
       }
 
       function sizeCanvas(force = false) {
-        const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-        const nw = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 360);
-        const nh = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 640);
+        const dpr = Math.min(1.25, window.devicePixelRatio || 1);
+        const nw = Math.max(1, Math.round(window.innerWidth || document.documentElement.clientWidth || 360));
+        const nh = Math.max(1, Math.round(window.innerHeight || document.documentElement.clientHeight || 640));
         const tw = Math.round(nw * dpr);
         const th = Math.round(nh * dpr);
-        if (!force && canvas.width === tw && canvas.height === th && cw === nw && ch === nh) return;
+        if (force !== true && canvas.width === tw && canvas.height === th && cw === nw && ch === nh && activeDpr === dpr) return;
         cw = nw;
         ch = nh;
+        activeDpr = dpr;
         canvas.width = tw;
         canvas.height = th;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = 'source-over';
+        }
       }
-      sizeCanvas();
-      window.addEventListener('resize', sizeCanvas);
+      sizeCanvas(true);
+      window.addEventListener('resize', () => sizeCanvas(false));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => sizeCanvas(false));
+      }
 
       function tracePortalWave(cx, cy, rx, ry, phase, wobble) {
         const steps = 48;
@@ -4815,22 +4828,41 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         bandIndex: idx
       }));
 
-      function renderTunnel() {
+      function scheduleNextTunnelFrame() {
         if (finished) return;
+        if (tunnelRaf) cancelAnimationFrame(tunnelRaf);
+        tunnelRaf = requestAnimationFrame(renderTunnel);
+      }
+
+      function renderTunnel(now) {
+        tunnelRaf = null;
+        if (finished || !ctx) return;
         try {
-        if (canvas.width < 2 || canvas.height < 2 || cw < 2 || ch < 2) sizeCanvas();
-        // Real camera forward velocity (slow dreamy drift -> soaring hyperspace flight)
-        const camAdvance = 0.0085 * warpSpeed;
+        if (canvas.width < 2 || canvas.height < 2 || cw < 2 || ch < 2) sizeCanvas(true);
+        ctx.setTransform(activeDpr, 0, 0, activeDpr, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.lineCap = 'butt';
+
+        // Delta-time normalized forward velocity (identical smooth speed on 60Hz/90Hz/120Hz phones, zero runaway jumps)
+        const ts = (typeof now === 'number' && Number.isFinite(now)) ? now : performance.now();
+        const dt = lastTunnelTs ? Math.min(0.05, Math.max(0.004, (ts - lastTunnelTs) / 1000)) : (1 / 60);
+        lastTunnelTs = ts;
+        const safeWarp = Number.isFinite(warpSpeed) ? Math.max(0.25, Math.min(6.0, warpSpeed)) : 1.0;
+        const safeDive = Number.isFinite(diveProgress) ? Math.max(0, Math.min(1, diveProgress)) : 0;
+        const camAdvance = 0.51 * dt * safeWarp;
         tunnelTime += camAdvance;
+        if (!Number.isFinite(tunnelTime) || tunnelTime > 1e6) tunnelTime = tunnelTime % TOTAL_RINGS || 0;
+
         const cx = cw / 2;
         const cy = ch / 2;
         const maxDim = Math.max(cw, ch);
-        const uni = getUniverseBlend(diveProgress);
+        const uni = getUniverseBlend(safeDive);
 
         // Sweeping graceful S-curve turns in the distance
-        const turnEnv = Math.sin(diveProgress * Math.PI);
-        const targetVx = cx + Math.sin(diveProgress * Math.PI * 3.2) * cw * 0.24 * turnEnv;
-        const targetVy = cy + Math.cos(diveProgress * Math.PI * 2.4 + 0.5) * ch * 0.14 * turnEnv;
+        const turnEnv = Math.sin(safeDive * Math.PI);
+        const targetVx = cx + Math.sin(safeDive * Math.PI * 3.2) * cw * 0.24 * turnEnv;
+        const targetVy = cy + Math.cos(safeDive * Math.PI * 2.4 + 0.5) * ch * 0.14 * turnEnv;
 
         // Deep base behind the farthest horizon
         ctx.fillStyle = rgbStr(uni.outer);
@@ -4864,16 +4896,19 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         };
 
         // Draw silky, continuously blended 3D gradient tunnel layers rushing straight past your eyes
+        const maxDrawR = maxDim * 1.38;
         for (const r of projected) {
           const d = r.d;
-          // True 1/d perspective projection! Tiny in distance, expands huge as it flies past you!
+          // True 1/d perspective projection! Tiny in distance, expands cleanly past viewport corners (clamped to protect mobile GPU!)
           const persp = 0.13 / (0.026 + Math.pow(d, 1.9) * 4.2);
-          const radius = persp * maxDim * 0.62;
-          if (!Number.isFinite(radius) || radius < 0.8) continue;
+          const rawRadius = persp * maxDim * 0.62;
+          if (!Number.isFinite(rawRadius) || rawRadius < 0.8) continue;
+          const radius = Math.min(maxDrawR, rawRadius);
           // Vanishing point curve follows real depth (far rings curve most, near rings center straight on camera)
           const curvePull = Math.pow(d, 0.92);
           const rx = cx + (targetVx - cx) * curvePull;
           const ry = cy + (targetVy - cy) * curvePull;
+          if (!Number.isFinite(rx) || !Number.isFinite(ry)) continue;
 
           // Smooth gradient across each ring: outer hue blends seamlessly into the next ring's inner hue!
           const colOuter = sampleFlowColor(r.stableId, d);
@@ -4881,56 +4916,67 @@ Every smile you share, every gentle word you speak, and every moment we spend to
           const colMid = mixRGB(colOuter, colInner, 0.55);
 
           ctx.save();
-          ctx.beginPath();
-          ctx.ellipse(rx, ry, radius * 0.94, radius * 1.12, 0, 0, Math.PI * 2);
+          try {
+            ctx.beginPath();
+            ctx.ellipse(rx, ry, radius * 0.94, radius * 1.12, 0, 0, Math.PI * 2);
 
-          // Radial silk gradient inside each receding ellipse (eliminates flat hard stripes)
-          const rg = ctx.createRadialGradient(rx, ry, radius * 0.28, rx, ry, radius * 1.12);
-          rg.addColorStop(0, rgbStr(colInner));
-          rg.addColorStop(0.58, rgbStr(colMid));
-          rg.addColorStop(1, rgbStr(colOuter));
-          ctx.fillStyle = rg;
-          ctx.fill();
+            // Radial silk gradient inside each receding ellipse (with safe solid fallback if GPU rejects gradient)
+            const rInner = Math.max(0.5, radius * 0.28);
+            const rOuter = Math.max(rInner + 1.0, radius * 1.12);
+            try {
+              const rg = ctx.createRadialGradient(rx, ry, rInner, rx, ry, rOuter);
+              rg.addColorStop(0, rgbStr(colInner));
+              rg.addColorStop(0.58, rgbStr(colMid));
+              rg.addColorStop(1, rgbStr(colOuter));
+              ctx.fillStyle = rg;
+            } catch (gradErr) {
+              ctx.fillStyle = rgbStr(colMid);
+            }
+            ctx.fill();
 
-          // Soft ambient depth crease + delicate silk highlight rim keeps unmistakable forward motion!
-          const rimAlpha = Math.max(0.10, Math.min(0.38, (1 - d * 0.78) * 0.36));
-          ctx.strokeStyle = rgbStr(uni.inner, rimAlpha);
-          ctx.lineWidth = Math.max(0.95, Math.min(3.2, persp * 1.45));
-          ctx.stroke();
-
-          ctx.restore();
+            // Soft ambient depth crease + delicate silk highlight rim keeps unmistakable forward motion!
+            const rimAlpha = Math.max(0.10, Math.min(0.38, (1 - d * 0.78) * 0.36));
+            ctx.strokeStyle = rgbStr(uni.inner, rimAlpha);
+            ctx.lineWidth = Math.max(0.95, Math.min(3.2, persp * 1.45));
+            ctx.stroke();
+          } finally {
+            ctx.restore();
+          }
         }
 
         // Subtle perspective depth rays converging into the vanishing point for extra forward-pull sensation
         ctx.save();
-        const rayCount = 12;
-        const rayDrift = (tunnelTime * 0.28) % (Math.PI * 2);
-        for (let i = 0; i < rayCount; i++) {
-          const ang = (i / rayCount) * Math.PI * 2 + Math.sin(diveProgress * 2.2) * 0.22 + rayDrift * 0.08;
-          const rStart = 5 + diveProgress * 6;
-          const rEnd = maxDim * 1.05;
-          const rgRay = ctx.createLinearGradient(
-            targetVx + Math.cos(ang) * rStart, targetVy + Math.sin(ang) * rStart,
-            targetVx + Math.cos(ang) * rEnd, targetVy + Math.sin(ang) * rEnd
-          );
-          rgRay.addColorStop(0, rgbStr(uni.inner, 0.20));
-          rgRay.addColorStop(0.35, rgbStr(uni.mid2, 0.08));
-          rgRay.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.beginPath();
-          ctx.moveTo(targetVx + Math.cos(ang) * rStart, targetVy + Math.sin(ang) * rStart);
-          ctx.lineTo(targetVx + Math.cos(ang) * rEnd, targetVy + Math.sin(ang) * rEnd);
-          ctx.strokeStyle = rgRay;
-          ctx.lineWidth = 1.25;
-          ctx.stroke();
+        try {
+          const rayCount = 12;
+          const rayDrift = (tunnelTime * 0.28) % (Math.PI * 2);
+          for (let i = 0; i < rayCount; i++) {
+            const ang = (i / rayCount) * Math.PI * 2 + Math.sin(safeDive * 2.2) * 0.22 + rayDrift * 0.08;
+            const rStart = 5 + safeDive * 6;
+            const rEnd = maxDim * 1.05;
+            const rgRay = ctx.createLinearGradient(
+              targetVx + Math.cos(ang) * rStart, targetVy + Math.sin(ang) * rStart,
+              targetVx + Math.cos(ang) * rEnd, targetVy + Math.sin(ang) * rEnd
+            );
+            rgRay.addColorStop(0, rgbStr(uni.inner, 0.20));
+            rgRay.addColorStop(0.35, rgbStr(uni.mid2, 0.08));
+            rgRay.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.beginPath();
+            ctx.moveTo(targetVx + Math.cos(ang) * rStart, targetVy + Math.sin(ang) * rStart);
+            ctx.lineTo(targetVx + Math.cos(ang) * rEnd, targetVy + Math.sin(ang) * rEnd);
+            ctx.strokeStyle = rgRay;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+          }
+        } finally {
+          ctx.restore();
         }
-        ctx.restore();
 
         // True 3D rushing speed lines / stars streaking strictly outward from the curved vanishing point
         for (const s of STARS) {
-          s.r += s.spd * (countdownStarted ? Math.max(0.55, warpSpeed * 1.9) : 0.52);
+          s.r += s.spd * (countdownStarted ? Math.max(0.55, safeWarp * 1.9) : 0.52) * (dt * 60);
           if (s.r > 1.2) { s.r = 0.015; s.ang = Math.random() * Math.PI * 2; }
           const d0 = Math.pow(s.r, 2.4) * maxDim * 0.85;
-          const d1 = Math.pow(Math.min(1.24, s.r + 0.038 * warpSpeed), 2.4) * maxDim * 0.85;
+          const d1 = Math.pow(Math.min(1.24, s.r + 0.038 * safeWarp), 2.4) * maxDim * 0.85;
           ctx.beginPath();
           ctx.moveTo(targetVx + Math.cos(s.ang) * d0, targetVy + Math.sin(s.ang) * d0);
           ctx.lineTo(targetVx + Math.cos(s.ang) * d1, targetVy + Math.sin(s.ang) * d1);
@@ -4941,8 +4987,8 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         }
 
         // Tiny, razor-sharp pinpoint dot at the far end — stays small until the final burst into Screen 1!
-        const finalBurst = diveProgress > 0.88 ? Math.pow((diveProgress - 0.88) / 0.12, 2.2) * 52 : 0;
-        const dotR = 3.5 + Math.sin(tunnelTime * 16) * 0.6 + diveProgress * 5.5 + finalBurst;
+        const finalBurst = safeDive > 0.88 ? Math.pow((safeDive - 0.88) / 0.12, 2.2) * 52 : 0;
+        const dotR = 3.5 + Math.sin(tunnelTime * 16) * 0.6 + safeDive * 5.5 + finalBurst;
         const haloR = dotR * 2.6;
         const core = ctx.createRadialGradient(targetVx, targetVy, 0, targetVx, targetVy, haloR);
         core.addColorStop(0, 'rgba(255, 255, 255, 1)');
@@ -4961,11 +5007,12 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         ctx.fill();
 
         } catch (err) {
-          // Keep animation loop alive even if mobile GPU drops a single frame
+          // Keep animation loop alive and reset canvas state cleanly if mobile GPU drops a single frame
+          try { ctx.setTransform(activeDpr, 0, 0, activeDpr, 0, 0); ctx.globalAlpha = 1; } catch (e2) {}
         }
-        tunnelRaf = requestAnimationFrame(renderTunnel);
+        scheduleNextTunnelFrame();
       }
-      renderTunnel();
+      scheduleNextTunnelFrame();
 
       // Cinematic otherworldly deep-portal soundscape (sub-bass swell + airy shimmer + rising filter whoosh)
       function playPortalDiveSFX() {
@@ -5214,7 +5261,9 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         }
         setTimeout(() => {
           finished = true;
-          if (tunnelRaf) cancelAnimationFrame(tunnelRaf);
+          if (tunnelRaf) { cancelAnimationFrame(tunnelRaf); tunnelRaf = null; }
+          if (accelRaf) { cancelAnimationFrame(accelRaf); accelRaf = null; }
+          if (zipGeoRaf) { cancelAnimationFrame(zipGeoRaf); zipGeoRaf = null; }
           const scr0 = document.getElementById('scr-0');
           if (scr0) {
             scr0.classList.remove('stage-grand-reveal');
@@ -5232,9 +5281,8 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         countdownStarted = true;
         // Only resize if dimensions changed (prevents wiping the live canvas mid-swipe!)
         sizeCanvas(false);
-        if (tunnelRaf) cancelAnimationFrame(tunnelRaf);
-        tunnelRaf = null;
-        renderTunnel();
+        lastTunnelTs = performance.now();
+        scheduleNextTunnelFrame();
         if (skipBtn) {
           if (state.isRecipientLink || window.__PRELOADED_GIFT__ || (window.location.hash && (window.location.hash.includes('z=') || window.location.hash.includes('d=') || window.location.hash.includes('gift=')))) {
             skipBtn.classList.add('hidden'); skipBtn.classList.remove('preview-skip-pill'); skipBtn.style.display = 'none';
@@ -5264,16 +5312,18 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         playPortalDiveSFX();
         const diveStart = performance.now();
         const diveDuration = 6200;
+        if (accelRaf) { cancelAnimationFrame(accelRaf); accelRaf = null; }
         const accel = (now) => {
+          accelRaf = null;
           if (finished) return;
-          const t = Math.min(1, (now - diveStart) / diveDuration);
+          const t = Math.min(1, Math.max(0, (now - diveStart) / diveDuration));
           diveProgress = t;
           // Slow-motion graceful drift first -> sweeping turns & art gates -> radiant pink break!
           warpSpeed = 0.48 + Math.pow(t, 2.35) * 4.8;
-          if (t < 1) requestAnimationFrame(accel);
+          if (t < 1) accelRaf = requestAnimationFrame(accel);
           else revealMainCard(true);
         };
-        requestAnimationFrame(accel);
+        accelRaf = requestAnimationFrame(accel);
       }
 
       function autoFinishZip() {
@@ -5306,9 +5356,24 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         requestAnimationFrame(stepBack);
       }
 
+      function queueZipGeometry(p) {
+        pendingZipP = Math.max(0.06, Math.min(1.0, p));
+        progress = pendingZipP;
+        if (zipGeoRaf) return;
+        zipGeoRaf = requestAnimationFrame(() => {
+          zipGeoRaf = null;
+          if (pendingZipP !== null) {
+            const pNow = pendingZipP;
+            pendingZipP = null;
+            applyZipGeometry(pNow);
+          }
+        });
+      }
+
       function updateFromClientY(clientY) {
-        const h = window.innerHeight || 1;
-        applyZipGeometry(clientY / h);
+        if (!Number.isFinite(clientY)) return;
+        const h = Math.max(1, window.innerHeight || 1);
+        queueZipGeometry(clientY / h);
         if (Math.abs(clientY - lastTickY) > 14) {
           playZipTick();
           lastTickY = clientY;
@@ -5317,6 +5382,7 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         if (progress >= 0.80) {
           dragging = false;
           pull.classList.remove('dragging');
+          applyZipGeometry(progress);
           autoFinishZip();
         }
       }
@@ -5510,6 +5576,10 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         warpSpeed = 1.0;
         progress = 0.10;
         if (tunnelRaf) { cancelAnimationFrame(tunnelRaf); tunnelRaf = null; }
+        if (accelRaf) { cancelAnimationFrame(accelRaf); accelRaf = null; }
+        if (zipGeoRaf) { cancelAnimationFrame(zipGeoRaf); zipGeoRaf = null; }
+        pendingZipP = null;
+        lastTunnelTs = 0;
         // Keep music silently primed so it fires fresh from 0:00 at the end of the tunnel again
         if (!state.userMuted && !customAudio.paused) {
           isPrimingAudio = true;
@@ -5535,8 +5605,8 @@ Every smile you share, every gentle word you speak, and every moment we spend to
         if (hint) { hint.style.opacity = '1'; hint.style.transform = 'translate(-50%, -50%) scale(1)'; }
         if (skipBtn) { skipBtn.classList.add('hidden'); skipBtn.style.display = 'none'; }
         applyZipGeometry(0.10);
-        sizeCanvas(false);
-        renderTunnel();
+        sizeCanvas(true);
+        scheduleNextTunnelFrame();
       };
       applyZipGeometry(0.10);
     })();
