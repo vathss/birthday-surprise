@@ -9,6 +9,22 @@
   <meta property="og:description" content="A personalized interactive birthday surprise made just for you. Tap to open!" />
   <meta name="twitter:title" content="A Special Birthday Surprise For You 🎉" />
   <meta name="twitter:description" content="A personalized interactive birthday surprise made just for you. Tap to open!" />
+  <script>
+    (function () {
+      var h = window.location.hash || '';
+      if (window.__PRELOADED_GIFT__ || h.indexOf('z=') !== -1 || h.indexOf('d=') !== -1 || h.indexOf('gift=') !== -1) {
+        document.documentElement.classList.add('recipient-gate-early');
+      }
+    })();
+  </script>
+  <style>
+    html.recipient-gate-early,
+    html.recipient-gate-early body { background: #000000 !important; }
+    html.recipient-gate-early #fsEntryGate { display: flex !important; }
+    html.recipient-gate-early #introCountdownOverlay { visibility: hidden !important; }
+    html.recipient-gate-early.gate-opened #introCountdownOverlay { visibility: visible !important; }
+    html.recipient-gate-early.gate-opened #fsEntryGate.gate-done { display: flex !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  </style>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -5558,8 +5574,13 @@ ${val}`)}`, '_blank', 'noopener');
           };
           if (aCtx && aCtx.state === 'suspended') aCtx.resume().then(playGateChime).catch(() => {});
           else playGateChime();
+          document.documentElement.classList.add('gate-opened');
           fsEntryGate.classList.add('gate-done');
-          setTimeout(() => { fsEntryGate.style.display = 'none'; sizeCanvas(false); }, 480);
+          setTimeout(() => {
+            fsEntryGate.style.display = 'none';
+            document.documentElement.classList.remove('recipient-gate-early', 'gate-opened');
+            sizeCanvas(false);
+          }, 480);
         };
         enterFullscreenBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerBlackGateFullscreen(); });
         fsEntryGate.addEventListener('click', triggerBlackGateFullscreen);
